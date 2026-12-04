@@ -7,6 +7,7 @@
 <title>Feedback-Auswertung – Fidrum Finance</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   :root{--navy:#1a2e4a;--navy2:#22395a;--navy3:#2c4870;--gold:#F5A623;--ivory:#f6f1e7;--muted:#a9b6c8;--line:rgba(255,255,255,.12)}
   *{box-sizing:border-box}
@@ -35,6 +36,15 @@
   .lead{color:var(--gold);font-weight:700}
   .muted{color:var(--muted)}
   #msg{color:var(--muted);margin-top:10px}
+  .verein{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .verein:last-child{border-bottom:0}
+  .verein canvas{width:84px;height:84px;border-radius:8px;background:#fff;flex:none}
+  .verein .info{flex:1;min-width:200px}
+  .verein .info b{font-size:17px}
+  .verein .info code{display:block;color:var(--muted);font-size:12px;word-break:break-all;margin-top:3px}
+  .verein .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .verein .acts button{padding:8px 12px;font-size:13px}
+  button.del{background:transparent;color:#ff8a7a;border:1px solid rgba(255,138,122,.5)}
   h2{font-family:"Cormorant Garamond",serif;font-size:22px;margin:0 0 10px}
 </style>
 </head>
@@ -55,7 +65,7 @@
   <div id="app" style="display:none">
     <div class="row" style="justify-content:space-between">
       <div class="row">
-        <label class="muted" for="ev">Veranstaltung</label>
+        <label class="muted" for="ev">Auswertung für</label>
         <select id="ev"></select>
       </div>
       <div class="row">
@@ -63,9 +73,18 @@
         <button class="ghost" id="reload">Aktualisieren</button>
       </div>
     </div>
+    <div class="card">
+      <h2>Vereine</h2>
+      <div class="row">
+        <input type="text" id="neuName" maxlength="120" placeholder="Neuer Verein, z. B. SV Dalum Darts" style="flex:1;min-width:220px">
+        <button id="neuBtn">Verein anlegen</button>
+      </div>
+      <div class="muted" id="neuMsg" style="font-size:13px;margin-top:6px"></div>
+      <div id="vereine" style="margin-top:8px"></div>
+    </div>
     <div class="card kpis" id="kpis"></div>
     <div class="card"><h2>Themen-Interesse</h2><div id="themen"></div></div>
-    <div class="card"><h2>Rückruf gewünscht</h2><div class="tw"><table id="leads"></table></div></div>
+    <div class="card"><h2>Kontaktdaten angegeben</h2><div class="tw"><table id="leads"></table></div></div>
     <div class="card"><h2>Alle Antworten</h2><div class="tw"><table id="all"></table></div></div>
   </div>
 </div>
@@ -73,8 +92,73 @@
 (async function(){
   var sb = supabase.createClient("https://pjhsbjswyoxppdbogujj.supabase.co",
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqaHNianN3eW94cHBkYm9ndWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNjMyNTksImV4cCI6MjExMDkzOTI1OX0.lxKDL5BS8If4j45fwtRCdCx6GBlxNVR6OjHzocCtiuo");
-  var rows = [];
   var $ = function(id){ return document.getElementById(id); };
+  var rows = [], vereine = [];
+  var FORM_URL = 'https://fidrumfinance.github.io/vorsorge-rechner/feedback/';
+  var LOGO = "data:image/png;base64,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";
+  var logoImg = new Image(); logoImg.src = LOGO;
+  var vname = function(slug){ var v = vereine.filter(function(x){ return x.slug === slug; })[0]; return v ? v.name : slug; };
+  var link = function(slug){ return FORM_URL + '?e=' + slug; };
+  var slugify = function(n){
+    return n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+      .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60) || 'verein';
+  };
+  function drawQR(canvas, text, size){
+    var qr = qrcode(0, 'H'); qr.addData(text); qr.make();
+    var n = qr.getModuleCount(), m = 2, cell = Math.floor(size / (n + 2*m)), dim = cell * (n + 2*m);
+    canvas.width = dim; canvas.height = dim;
+    var c = canvas.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0,0,dim,dim); c.fillStyle = '#1a2e4a';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (qr.isDark(r,k)) c.fillRect((k+m)*cell, (r+m)*cell, cell, cell);
+    var ls = Math.round(dim * 0.2), pad = Math.round(dim * 0.012), cx = dim/2;
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cx, ls/2 + pad, 0, 2*Math.PI); c.fill();
+    if (logoImg.complete) c.drawImage(logoImg, cx - ls/2, cx - ls/2, ls, ls);
+    else logoImg.addEventListener('load', function(){ c.drawImage(logoImg, cx - ls/2, cx - ls/2, ls, ls); }, {once:true});
+  }
+  async function loadVereine(){
+    var r = await sb.from('feedback_vereine').select('*').order('created_at');
+    vereine = r.data || [];
+    var box = $('vereine'); box.innerHTML = '';
+    if (!vereine.length) { box.innerHTML = '<span class="muted">Noch keine Vereine angelegt.</span>'; }
+    vereine.forEach(function(v){
+      var d = document.createElement('div'); d.className = 'verein';
+      var cv = document.createElement('canvas'); drawQR(cv, link(v.slug), 400);
+      var info = document.createElement('div'); info.className = 'info';
+      var b = document.createElement('b'); b.textContent = v.name;
+      var code = document.createElement('code'); code.textContent = link(v.slug);
+      var cnt = rows.filter(function(x){ return x.veranstaltung === v.slug; }).length;
+      var sm = document.createElement('div'); sm.className = 'muted'; sm.style.fontSize = '13px'; sm.textContent = cnt + (cnt === 1 ? ' Antwort' : ' Antworten');
+      info.append(b, code, sm);
+      var acts = document.createElement('div'); acts.className = 'acts';
+      var b1 = document.createElement('button'); b1.className = 'ghost'; b1.textContent = 'Link kopieren';
+      b1.onclick = function(){ navigator.clipboard.writeText(link(v.slug)).then(function(){ b1.textContent = 'Kopiert ✓'; setTimeout(function(){ b1.textContent = 'Link kopieren'; }, 1500); }); };
+      var b2 = document.createElement('button'); b2.className = 'ghost'; b2.textContent = 'QR-Code laden';
+      b2.onclick = function(){
+        var big = document.createElement('canvas'); drawQR(big, link(v.slug), 1200);
+        setTimeout(function(){ var a = document.createElement('a'); a.href = big.toDataURL('image/png'); a.download = 'QR Feedback ' + v.name.replace(/[^\wäöüÄÖÜß .-]/g,'') + '.png'; a.click(); }, 150);
+      };
+      var b3 = document.createElement('button'); b3.className = 'ghost'; b3.textContent = 'Auswerten';
+      b3.onclick = function(){ $('ev').value = v.slug; render(); $('kpis').scrollIntoView({behavior:'smooth'}); };
+      var b4 = document.createElement('button'); b4.className = 'del'; b4.textContent = 'Entfernen';
+      b4.onclick = async function(){
+        if (!confirm('„' + v.name + '“ aus der Liste entfernen? Die Antworten bleiben erhalten, der Link funktioniert weiter (nur ohne Vereinsnamen).')) return;
+        var r = await sb.from('feedback_vereine').delete().eq('slug', v.slug);
+        if (r.error) alert('Fehler: ' + r.error.message); else load();
+      };
+      acts.append(b3, b1, b2, b4);
+      d.append(cv, info, acts); box.appendChild(d);
+    });
+  }
+  $('neuName').oninput = function(){ var n = $('neuName').value.trim(); $('neuMsg').textContent = n ? 'Link: ' + link(slugify(n)) : ''; };
+  $('neuBtn').onclick = async function(){
+    var n = $('neuName').value.trim(); if (!n) return;
+    var slug = slugify(n), base = slug, i = 2;
+    while (vereine.some(function(v){ return v.slug === slug; })) slug = base.slice(0,57) + '-' + (i++);
+    var r = await sb.from('feedback_vereine').insert({ slug: slug, name: n });
+    if (r.error) { $('neuMsg').textContent = 'Fehler: ' + r.error.message; return; }
+    $('neuName').value = ''; $('neuMsg').textContent = '„' + n + '“ angelegt.';
+    load();
+  };
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var eur = function(n){ return n == null ? '–' : Number(n).toLocaleString('de-DE') + ' €'; };
   var dt = function(s){ return new Date(s).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); };
@@ -107,9 +191,11 @@
     var r = await sb.from('feedback_antworten').select('*').order('created_at', {ascending:false}).limit(2000);
     if (r.error) { $('kpis').innerHTML = '<span class="muted">Keine Berechtigung oder Fehler: ' + esc(r.error.message) + '</span>'; return; }
     rows = r.data || [];
-    var evs = Array.from(new Set(rows.map(function(x){ return x.veranstaltung; })));
+    await loadVereine();
+    var evs = vereine.map(function(v){ return v.slug; });
+    rows.forEach(function(x){ if (evs.indexOf(x.veranstaltung) < 0) evs.push(x.veranstaltung); });
     var cur = $('ev').value;
-    $('ev').innerHTML = '<option value="">Alle</option>' + evs.map(function(e){ return '<option value="' + esc(e) + '">' + esc(e) + '</option>'; }).join('');
+    $('ev').innerHTML = '<option value="">Alle Vereine</option>' + evs.map(function(e){ return '<option value="' + esc(e) + '">' + esc(vname(e)) + '</option>'; }).join('');
     if (evs.indexOf(cur) > -1) $('ev').value = cur;
     render();
   }
@@ -124,7 +210,7 @@
     $('kpis').innerHTML =
       '<div class="kpi"><b>' + list.length + '</b><span>Antworten</span></div>' +
       '<div class="kpi"><b>' + avg + '</b><span>Ø Bewertung (1–5)</span></div>' +
-      '<div class="kpi"><b>' + leads.length + '</b><span>Rückruf-Wünsche</span></div>' +
+      '<div class="kpi"><b>' + leads.length + '</b><span>mit Kontaktdaten</span></div>' +
       '<div class="kpi"><b>' + (med == null ? '–' : eur(med)) + '</b><span>Quiz-Schätzung (Median)</span></div>';
     var cnt = {};
     list.forEach(function(r){ (r.themen||[]).forEach(function(t){ cnt[t] = (cnt[t]||0) + 1; }); });
@@ -137,8 +223,8 @@
       var tel = r.telefon ? '<a class="lead" href="tel:' + esc(r.telefon.replace(/[^+0-9]/g,'')) + '">' + esc(r.telefon) + '</a>' : '–';
       return '<tr><td>' + esc(r.name || '–') + '</td><td>' + tel + '</td><td>' + esc((r.themen||[]).join(', ')) + (r.sonstiges ? ' (' + esc(r.sonstiges) + ')' : '') + '</td><td>' + esc(r.bewertung || '–') + '</td><td class="muted">' + dt(r.created_at) + '</td></tr>';
     }).join('') : '<tr><td class="muted">Noch keine.</td></tr>';
-    $('all').innerHTML = list.length ? '<tr><th>Datum</th><th>Veranst.</th><th>Bew.</th><th>Themen</th><th>Feedback</th><th>Quiz</th><th>Name</th></tr>' + list.map(function(r){
-      return '<tr><td class="muted">' + dt(r.created_at) + '</td><td>' + esc(r.veranstaltung) + '</td><td>' + esc(r.bewertung || '–') + '</td><td>' + esc((r.themen||[]).join(', ')) + (r.sonstiges ? ' (' + esc(r.sonstiges) + ')' : '') + '</td><td>' + esc(r.feedback || '') + '</td><td>' + eur(r.quiz_schaetzung) + '</td><td>' + esc(r.name || '') + '</td></tr>';
+    $('all').innerHTML = list.length ? '<tr><th>Datum</th><th>Verein</th><th>Bew.</th><th>Themen</th><th>Feedback</th><th>Quiz</th><th>Name</th></tr>' + list.map(function(r){
+      return '<tr><td class="muted">' + dt(r.created_at) + '</td><td>' + esc(vname(r.veranstaltung)) + '</td><td>' + esc(r.bewertung || '–') + '</td><td>' + esc((r.themen||[]).join(', ')) + (r.sonstiges ? ' (' + esc(r.sonstiges) + ')' : '') + '</td><td>' + esc(r.feedback || '') + '</td><td>' + eur(r.quiz_schaetzung) + '</td><td>' + esc(r.name || '') + '</td></tr>';
     }).join('') : '<tr><td class="muted">Noch keine Antworten.</td></tr>';
   }
 })();

@@ -20,6 +20,8 @@
   .brand{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;letter-spacing:.5px;margin:10px 0 0}
   .claim{color:var(--gold);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin:2px 0 0}
   h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:30px;line-height:1.15;margin:26px 0 6px;text-align:center}
+  .verein{text-align:center;color:var(--gold);font-weight:700;letter-spacing:.5px;margin:0 0 4px;min-height:0}
+  .verein:empty{display:none}
   .intro{color:var(--muted);text-align:center;margin:0 0 22px}
   .card{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:14px 0}
   .card h2{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;margin:0 0 4px;color:#fff}
@@ -71,6 +73,7 @@
 
   <form id="form" novalidate>
     <h1>Dein Feedback</h1>
+    <p class="verein" id="verein"></p>
     <p class="intro">Dauert keine 2 Minuten – danke, dass du mitmachst!</p>
 
     <div class="card">
@@ -146,6 +149,13 @@
     var n = quizZahl();
     quiz.value = n === null ? '' : n.toLocaleString('de-DE');
   });
+
+  if (veranstaltung !== 'allgemein') {
+    fetch(URL_ + '/rest/v1/feedback_vereine?select=name&slug=eq.' + encodeURIComponent(veranstaltung), { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY } })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(d){ if (d && d[0] && d[0].name) document.getElementById('verein').textContent = d[0].name; })
+      .catch(function(){});
+  }
 
   var box = document.getElementById('themen');
   THEMEN.forEach(function(t){
