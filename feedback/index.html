@@ -46,6 +46,8 @@
   .euro{position:relative}
   .euro input{padding-right:40px}
   .euro:after{content:"€";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--navy);font-weight:700}
+  .prize{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.45);font-size:14px;line-height:1.45}
+  .prize b{color:var(--gold)}
   #sonstigesBox{display:none;margin-top:10px}
   .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
   button{width:100%;margin-top:18px;padding:16px;border:0;border-radius:14px;background:var(--gold);color:var(--navy);font:700 17px Lato,sans-serif;letter-spacing:.3px;cursor:pointer;box-shadow:0 6px 18px rgba(245,166,35,.25)}
@@ -75,6 +77,7 @@
       <h2><span class="n">1</span>Quiz</h2>
       <p class="hint">Jüngstes und ältestes Teammitglied sparen <b>gleich viel</b> pro Monat bis zur Rente. Was schätzt du: Wie groß ist am Ende der Vermögensunterschied?</p>
       <div class="euro"><input type="number" id="quiz" inputmode="numeric" min="0" step="1000" placeholder="z. B. 150000"></div>
+      <div class="prize">🎁 Unter allen, die am nächsten dran liegen, verlosen wir einen <b>50&nbsp;€ Amazon-Gutschein</b>. Der Gewinner wird von uns kontaktiert – gib dafür unten deinen Namen und deine Handynummer an.</div>
     </div>
 
     <div class="card">
@@ -103,8 +106,8 @@
     </div>
 
     <div class="card">
-      <h2><span class="n">5</span>Persönliches Gespräch?</h2>
-      <p class="hint">Freiwillig – nur wenn du dir einen kurzen Rückruf wünschst.</p>
+      <h2><span class="n">5</span>Deine Kontaktdaten</h2>
+      <p class="hint">Freiwillig – für einen kurzen Rückruf und damit wir dich erreichen, falls du den Gutschein gewinnst.</p>
       <label class="f" for="name">Name</label>
       <input type="text" id="name" maxlength="120" autocomplete="name">
       <label class="f" for="telefon">Handynummer</label>
@@ -114,13 +117,13 @@
 
     <button type="submit" id="send">Feedback absenden</button>
     <div class="msg" id="msg" role="alert"></div>
-    <p class="small">Deine Angaben nutzt Fidrum Finance nur zur Auswertung dieser Veranstaltung und – falls du Name und Nummer angibst – für einen Rückruf. Kontakt &amp; Löschung: <a href="mailto:info@fidrumfinance.com">info@fidrumfinance.com</a></p>
+    <p class="small">Deine Angaben nutzt Fidrum Finance nur zur Auswertung dieser Veranstaltung und – falls du Name und Nummer angibst – für einen Rückruf und die Gewinnbenachrichtigung. Kontakt &amp; Löschung: <a href="mailto:info@fidrumfinance.com">info@fidrumfinance.com</a></p>
   </form>
 
   <div id="danke">
     <div class="big">✓</div>
     <h1>Vielen Dank!</h1>
-    <p class="intro">Dein Feedback ist angekommen. Die Auflösung des Quiz gibt’s gleich im Vortrag.</p>
+    <p class="intro">Dein Feedback ist angekommen. Die Auflösung des Quiz gibt’s gleich im Vortrag – und wenn du den Gutschein gewinnst, melden wir uns bei dir.</p>
   </div>
 
   <footer>Fidrum Finance · Daniel Dinh · Lingen (Ems)</footer>
