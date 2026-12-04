@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GKV oder PKV</title>
 <!--RB-STANDARD-->
+<meta name="robots" content="noindex">
 <style id="rb-standard">
 /* ===== Rechner-Standard: gemeinsames Design aller Rechner =====
    Quelle: standard/rechner-standard.css – wird per tools/build_standard.py
@@ -203,6 +204,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
       else if (B.short) { e.textContent = B.short; e.hidden = false; }
       else e.hidden = true;
     });
+    if (!document.getElementById('rb-disclaimer')) {
+      var d = document.createElement('div'); d.id = 'rb-disclaimer';
+      d.setAttribute('style', 'max-width:900px;margin:32px auto 24px;padding:0 20px;font:12px/1.5 system-ui,-apple-system,sans-serif;color:#6b7280;text-align:center');
+      d.textContent = 'Unverbindliche Modellrechnung zur Veranschaulichung. Keine Anlage-, Steuer- oder Versicherungsberatung und kein Angebot. '
+        + 'Die Ergebnisse beruhen auf vereinfachten Annahmen und sind keine Zusage künftiger Werte. Maßgeblich sind ausschließlich die Unterlagen des jeweiligen Anbieters.';
+      document.body.appendChild(d);
+    }
     var t = document.querySelector('.rb-title');
     if (t && !document.body.hasAttribute('data-rb-titled')) { document.title = t.textContent.trim() + (B.name ? ' – ' + B.name : ''); document.body.setAttribute('data-rb-titled', ''); }
   }

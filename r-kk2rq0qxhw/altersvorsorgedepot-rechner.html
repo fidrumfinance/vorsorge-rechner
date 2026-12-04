@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Vergleich von Fidrum Finance: Altersvorsorgedepot oder ETF-Police – Förderung, Rente, vorzeitige Auflösung und Vererbung.">
-<title>Altersvorsorgedepot oder ETF-Police</title>
+<meta name="description" content="Altersvorsorgedepot-Rechner von Fidrum Finance: Zulagen, Steuervorteil, Riester-Übertragung und Hochrechnung bis zur Rente.">
+<title>Altersvorsorgedepot-Rechner</title>
 <!--RB-STANDARD-->
+<meta name="robots" content="noindex">
 <style id="rb-standard">
 /* ===== Rechner-Standard: gemeinsames Design aller Rechner =====
    Quelle: standard/rechner-standard.css – wird per tools/build_standard.py
@@ -204,6 +205,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
       else if (B.short) { e.textContent = B.short; e.hidden = false; }
       else e.hidden = true;
     });
+    if (!document.getElementById('rb-disclaimer')) {
+      var d = document.createElement('div'); d.id = 'rb-disclaimer';
+      d.setAttribute('style', 'max-width:900px;margin:32px auto 24px;padding:0 20px;font:12px/1.5 system-ui,-apple-system,sans-serif;color:#6b7280;text-align:center');
+      d.textContent = 'Unverbindliche Modellrechnung zur Veranschaulichung. Keine Anlage-, Steuer- oder Versicherungsberatung und kein Angebot. '
+        + 'Die Ergebnisse beruhen auf vereinfachten Annahmen und sind keine Zusage künftiger Werte. Maßgeblich sind ausschließlich die Unterlagen des jeweiligen Anbieters.';
+      document.body.appendChild(d);
+    }
     var t = document.querySelector('.rb-title');
     if (t && !document.body.hasAttribute('data-rb-titled')) { document.title = t.textContent.trim() + (B.name ? ' – ' + B.name : ''); document.body.setAttribute('data-rb-titled', ''); }
   }
@@ -216,8 +224,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color-scheme:light;
   --bg:var(--rb-bg); --surface:var(--rb-card); --field:#fff; --ink:var(--rb-text); --muted:var(--rb-muted);
   --line:var(--rb-border); --line-soft:#e8ecf1;
-  --gold:var(--rb-accent); --gold2:var(--rb-primary);
-  --avd:var(--rb-accent); --pol:var(--rb-primary-2); --avd-soft:var(--rb-accent-pale); --pol-soft:#e8eef7;
+  --gold:var(--rb-accent); --gold2:var(--rb-primary); --gold-soft:var(--rb-accent-pale);
+  --navy:var(--rb-primary); --navy-2:var(--rb-primary-2);
+  --l-eigen:#5B7DB5; --l-zul:var(--rb-accent); --l-ertrag:var(--rb-primary); --l-pay:#c5cedb; --l-riester:#6FA39B;
   --good:var(--rb-pos); --warn:var(--rb-neg);
   --serif:var(--rb-font);
   --sans:var(--rb-font);
@@ -229,6 +238,7 @@ body{color:var(--ink)}
 .wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
 .forbar{padding-top:16px}
 .wrap.rb-main{padding-top:0}
+td:not(:first-child),th:not(:first-child){white-space:nowrap}
 h1,h2,h3{font-family:var(--serif);text-wrap:balance}
 .for{font-size:15px;color:var(--muted);padding-bottom:4px}
 .for b{color:var(--gold2);font-size:16px;font-weight:700}
@@ -243,46 +253,55 @@ legend{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
 label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
 label .hint{font-size:11.5px;color:var(--muted);opacity:.8}
+.lbl{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+.lbl .hint{font-size:11.5px;color:var(--muted);opacity:.8}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line-soft);border-radius:var(--rb-radius-sm);overflow:hidden;background:var(--field)}
+.seg button{border:0;border-left:1px solid var(--line-soft);background:transparent;padding:8px 0;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--rb-primary);color:var(--rb-on-primary)}
+.rstate{font-size:12.5px;padding:8px 10px;border-radius:var(--rb-radius-sm);background:var(--rb-soft);color:var(--ink);margin:0 0 12px}
+tr.sel td{background:var(--rb-accent-pale)}
 input,select{font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line-soft);border-radius:5px;padding:7px 9px;width:100%;font-variant-numeric:tabular-nums}
 input:hover,select:hover{border-color:var(--line)}
 input::placeholder{color:var(--muted);opacity:.7}
-input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.check input{width:auto;accent-color:var(--gold)}
 .kids{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.note{font-size:12.5px;color:var(--muted);line-height:1.5}
+input[type=range]{padding:0;accent-color:var(--gold);background:transparent;border:0}
+.rangeval{font-weight:700;color:var(--gold2)}
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--rb-radius-sm);padding:14px 16px}
+.kpi.main{background:var(--rb-primary);border-color:var(--rb-primary)}
+.kpi.main .sub{color:rgba(255,255,255,.7)}
+.kpi .lbl{text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted)}
+.kpi.main .lbl{color:var(--gold)}
+.kpi .val{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.kpi.main .val{color:var(--rb-accent)}
+.kpi .sub{font-size:12.5px;color:var(--muted)}
 .stack{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-/* duel */
-.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:620px){.duel{grid-template-columns:minmax(0,1fr)}}
-.side{border:1px solid var(--line);border-radius:var(--rb-radius-sm);padding:14px 16px;background:var(--surface)}
-.side.a{border-top:3px solid var(--avd)} .side.p{border-top:3px solid var(--pol)}
-.side .lbl{text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted)}
-.side .name{font-size:17px;font-weight:700}
-.side.a .name{color:var(--avd)} .side.p .name{color:var(--pol)}
-.side .val{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.05;font-variant-numeric:lining-nums tabular-nums}
-.side .sub{font-size:12.5px;color:var(--muted)}
-.win{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:4px}
-.win.a{background:var(--avd-soft);color:var(--avd);border:1px solid var(--avd)}
-.win.p{background:var(--pol-soft);color:var(--pol);border:1px solid var(--pol)}
-/* tables */
-.tw{overflow-x:auto}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:620px){.split{grid-template-columns:minmax(0,1fr)}}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line-soft);text-align:right;font-size:14px;vertical-align:top}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line-soft);text-align:right;font-size:14px}
 td:first-child,th:first-child{text-align:left}
 th{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--muted)}
-th.a{color:var(--avd)} th.p{color:var(--pol)}
-td .meta{display:block;font-size:12px;color:var(--muted);font-weight:400}
-td.best{font-weight:700}
-td.best.a{color:var(--avd)} td.best.p{color:var(--pol)}
-tr.grp td{padding-top:16px;border-bottom:1px solid var(--line);font-size:15px;color:var(--gold2);font-weight:600}
-.diff{font-size:12px;color:var(--muted);font-weight:400}
-.qual td{text-align:left;font-size:13.5px}
-.yes{color:var(--good);font-weight:700} .no{color:var(--warn);font-weight:700} .mid{color:var(--gold2);font-weight:700}
+tr.sum td{font-weight:700;border-bottom:1px solid var(--gold);color:var(--gold2)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
 .chartbox{width:100%;overflow-x:auto}
 svg text{font-family:var(--sans)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:6px}
-.sw{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
-.fazit{border-left:3px solid var(--gold);padding:4px 0 4px 14px;display:grid;gap:8px}
-.fazit p{margin:0;max-width:75ch}
+.bar{display:flex;height:14px;border-radius:3px;overflow:hidden;margin:6px 0 10px}
+.bar span{display:block;height:100%}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:99px;border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold2);font-weight:700}
+details summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--gold2)}
+.tblwrap{overflow-x:auto;margin-top:10px;max-height:420px;overflow-y:auto}
+.tblwrap th{position:sticky;top:0;background:var(--surface)}
+.scen td:first-child{font-weight:700}
+.good{color:var(--good);font-weight:700}
 footer:not(.rb-footer){margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:grid;gap:6px}
 footer strong{color:var(--ink)}
 footer:not(.rb-footer) .claim{letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-size:11px;margin-top:6px}
@@ -292,14 +311,15 @@ footer:not(.rb-footer) .claim{letter-spacing:.22em;text-transform:uppercase;colo
 <header class="rb-header">
   <div class="rb-brand">
     <div class="rb-logo" data-rb="logo"></div>
-    <div><div class="rb-title">Altersvorsorgedepot oder ETF-Police</div><div class="rb-sub" data-rb="name"></div></div>
+    <div><div class="rb-title">Altersvorsorgedepot-Rechner</div><div class="rb-sub" data-rb="name"></div></div>
   </div>
-  <div class="rb-header-right"><div class="rb-badge">Vorsorge im Direktvergleich</div></div>
+  <div class="rb-header-right"><div class="rb-badge">Staatlich gefördert ab 2027</div></div>
 </header>
-<div class="wrap forbar"><div class="for" id="forLine">Vergleich für <b>–</b></div></div>
+<div class="wrap forbar"><div class="for" id="forLine">Vorsorgeberechnung für <b>–</b></div></div>
 
 <div class="wrap rb-main">
 <div class="grid">
+  <!-- INPUTS -->
   <form class="panel" id="f" autocomplete="off">
     <h2>Angaben</h2>
     <fieldset>
@@ -309,7 +329,7 @@ footer:not(.rb-footer) .claim{letter-spacing:.22em;text-transform:uppercase;colo
         <label>Alter heute <input id="alter" type="number" min="16" max="66" value="34"></label>
         <label>Sparbeginn <select id="start"><option selected>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option>2033</option><option>2034</option><option>2035</option><option>2036</option><option>2037</option><option>2038</option><option>2039</option><option>2040</option><option>2041</option><option>2042</option><option>2043</option><option>2044</option><option>2045</option></select></label>
         <label>Rente mit <select id="rente">
-          <option>62</option><option>63</option><option>64</option><option>65</option><option>66</option><option selected>67</option><option>68</option><option>69</option><option>70</option>
+          <option>63</option><option>64</option><option>65</option><option>66</option><option selected>67</option><option>68</option><option>69</option><option>70</option>
         </select></label>
       </div>
       <div class="note" id="ageNote"></div>
@@ -317,7 +337,7 @@ footer:not(.rb-footer) .claim{letter-spacing:.22em;text-transform:uppercase;colo
         <label>Familienstand <select id="fam"><option value="ledig">ledig</option><option value="verh" selected>verheiratet</option></select></label>
         <label>Zu verst. Einkommen €/Jahr <input id="zve" type="number" min="0" step="1000" value="52000"><span class="hint">bei Verheirateten: gemeinsam</span></label>
       </div>
-      <label>Grenzsteuersatz heute % <input id="gsOverride" type="number" min="0" max="50" step="0.1" placeholder="automatisch"><span class="hint" id="gsHint"></span></label>
+      <label>Grenzsteuersatz % <input id="gsOverride" type="number" min="0" max="50" step="0.1" placeholder="automatisch"><span class="hint" id="gsHint"></span></label>
     </fieldset>
 
     <fieldset>
@@ -330,95 +350,123 @@ footer:not(.rb-footer) .claim{letter-spacing:.22em;text-transform:uppercase;colo
     </fieldset>
 
     <fieldset>
+      <legend>Bestehender Riester-Vertrag</legend>
+      <label class="check"><input id="rOn" type="checkbox" checked> Riester-Guthaben ins Altersvorsorgedepot übertragen</label>
+      <span class="hint" style="font-size:11.5px;color:var(--muted);margin-top:-4px">Ohne Haken bleibt das Guthaben im Riester-Vertrag.</span>
+      <div id="rBox" style="display:grid;gap:10px">
+        <div class="row2">
+          <label>Aktuelles Guthaben € <input id="rGut" type="number" min="0" step="500" value="14500"><span class="hint">laut Standmitteilung</span></label>
+          <label>Beitragsgarantie € <input id="rGar" type="number" min="0" step="500" placeholder="optional"><span class="hint">Beiträge + Zulagen bisher</span></label>
+        </div>
+        <div class="lbl">Zins, wenn das Geld im Riester bleibt
+          <input id="rRend" type="hidden" value="2">
+          <div class="seg" id="rRendSeg" role="group" aria-label="Zins bei Verbleib im Riester">
+            <button type="button" data-v="1">1 %</button><button type="button" data-v="1.5">1,5 %</button><button type="button" data-v="2">2 %</button><button type="button" data-v="2.5">2,5 %</button><button type="button" data-v="3">3 %</button>
+          </div>
+          <span class="hint">beitragsfrei gestellt, nach Kosten</span>
+        </div>
+        <div class="row2">
+          <label id="rKostLbl">Wechselkosten € <input id="rKost" type="number" min="0" max="300" step="10" value="0"><span class="hint">meist 0, max. 150 € je Anbieter</span></label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
       <legend>Beitrag &amp; Anlage</legend>
       <div class="row2">
-        <label>Eigenbeitrag €/Monat <input id="beitrag" type="number" min="10" max="570" step="5" value="150"><span class="hint">gleich hoch in beiden Varianten</span></label>
-        <label>Rendite % p.a. <input id="rendite" type="number" min="0" max="12" step="0.1" value="6"><span class="hint">vor Kosten, gleiche ETFs</span></label>
+        <label>Eigenbeitrag €/Monat <input id="beitrag" type="number" min="0" max="570" step="5" value="150"><span class="hint">150 € = volle Förderung</span></label>
+        <label>Dynamik % p.a. <input id="dyn" type="number" min="0" max="10" step="0.5" value="0"></label>
       </div>
       <div class="row2">
-        <label>Effektivkosten AVD % <input id="kA" type="number" min="0" max="3" step="0.05" value="0.8"></label>
-        <label>Effektivkosten Police % <input id="kP" type="number" min="0" max="3" step="0.05" value="1.2"></label>
+        <label>Rendite % p.a. <input id="rendite" type="number" min="-2" max="12" step="0.1" value="6"></label>
+        <label>Kosten % p.a. <input id="kosten" type="number" min="0" max="3" step="0.05" value="0.8"><span class="hint">Standarddepot: max. 1 %</span></label>
       </div>
     </fieldset>
 
     <fieldset>
-      <legend>Ruhestand</legend>
+      <legend>Auszahlung</legend>
+      <label>Teilkapital bei Rentenbeginn: <span class="rangeval" id="tkVal">0 %</span>
+        <input id="tk" type="range" min="0" max="30" step="5" value="0"></label>
       <div class="row2">
-        <label>Steuersatz im Alter % <input id="stAlter" type="number" min="0" max="45" step="1" value="20"><span class="hint">persönlicher Satz</span></label>
+        <label>Auszahlplan bis Alter <select id="bis"><option selected>85</option><option>90</option><option>95</option></select></label>
         <label>Rendite im Ruhestand % <input id="rendAus" type="number" min="0" max="8" step="0.1" value="3"></label>
       </div>
-      <label>Rentenfaktor € je 10.000 € <input id="rf" type="number" min="10" max="60" step="0.5" value="30"><span class="hint">für die lebenslange Rente, in beiden Varianten gleich angesetzt</span></label>
-    </fieldset>
-
-    <fieldset>
-      <legend>Was, wenn …</legend>
-      <div class="row2">
-        <label>Ereignis im Alter <input id="evAge" type="number" min="20" max="69" step="1" value="55"><span class="hint">Auflösung oder Todesfall</span></label>
-        <label>Steuersatz der Erben % <input id="stErbe" type="number" min="0" max="45" step="1" value="30"></label>
-      </div>
+      <label>Steuersatz im Alter % (Durchschnitt) <input id="stAlter" type="number" min="0" max="45" step="1" value="18"><span class="hint">für die Netto-Schätzung der Auszahlung</span></label>
     </fieldset>
   </form>
 
+  <!-- RESULTS -->
   <div class="stack">
-    <div class="duel">
-      <div class="side a"><div class="lbl">Kapital mit <span class="kRA">67</span></div><div class="name">Altersvorsorgedepot</div><div class="val" id="vA">–</div><div class="sub" id="sA"></div></div>
-      <div class="side p"><div class="lbl">Kapital mit <span class="kRA">67</span></div><div class="name">ETF-Police</div><div class="val" id="vP">–</div><div class="sub" id="sP"></div></div>
+    <div class="kpis">
+      <div class="kpi main"><div class="lbl">Depotwert mit <span id="kRA">67</span></div><div class="val" id="kDepot">–</div><div class="sub" id="kDepotSub"></div></div>
+      <div class="kpi"><div class="lbl">Monatl. Auszahlung</div><div class="val" id="kRente">–</div><div class="sub" id="kRenteSub"></div></div>
+      <div class="kpi"><div class="lbl">Staatliche Förderung gesamt</div><div class="val" id="kFoerd">–</div><div class="sub" id="kFoerdSub"></div></div>
     </div>
 
     <div class="panel">
-      <h2>Kapitalentwicklung</h2>
+      <h2>Vermögensverlauf</h2>
       <div class="chartbox" id="chart"></div>
       <div class="legend">
-        <span><i class="sw" style="background:var(--avd)"></i>Altersvorsorgedepot</span>
-        <span><i class="sw" style="background:var(--pol)"></i>ETF-Police</span>
-        <span><i class="sw" style="background:var(--muted)"></i>Eigenbeiträge (gestrichelt)</span>
-        <span><i class="sw" style="background:var(--ink);height:8px;width:3px"></i>Ereignisalter</span>
+        <span id="lgR"><i class="sw" style="background:var(--l-riester)"></i>Riester-Übertrag</span>
+        <span><i class="sw" style="background:var(--l-eigen)"></i>Eigenbeiträge</span>
+        <span><i class="sw" style="background:var(--l-zul)"></i>Zulagen</span>
+        <span><i class="sw" style="background:var(--l-ertrag)"></i>Erträge</span>
+        <span><i class="sw" style="background:var(--l-pay)"></i>Restkapital im Auszahlplan</span>
       </div>
     </div>
 
-    <div class="panel">
-      <h2>Was beim Kunden ankommt</h2>
-      <div class="tw"><table id="tCmp"></table></div>
-      <p class="note">Beträge nach Einkommensteuer, ohne Kirchensteuer. Erbschaftsteuer ist nicht berücksichtigt, sie trifft beide Varianten gleich. Fett markiert: die jeweils bessere Variante.</p>
+    <div class="split">
+      <div class="panel">
+        <h2>Förderung im 1. Jahr</h2>
+        <table id="tYear"></table>
+        <p class="note" id="quoteNote"></p>
+      </div>
+      <div class="panel">
+        <h2>Zusammensetzung</h2>
+        <div class="bar" id="compBar"></div>
+        <table id="tComp"></table>
+      </div>
+    </div>
+
+    <div class="panel" id="rPanel">
+      <h2>Riester-Guthaben: behalten oder übertragen?</h2>
+      <p class="rstate" id="rState"></p>
+      <div class="split">
+        <table id="tRUe"></table>
+        <table id="tRVgl"></table>
+      </div>
+      <p class="note" id="rNote"></p>
     </div>
 
     <div class="panel">
-      <h2>Einordnung</h2>
-      <div class="fazit" id="fazit"></div>
+      <h2>Szenarien</h2>
+      <div style="overflow-x:auto"><table class="scen" id="tScen"></table></div>
+      <p class="note">Die Szenarien verschieben nur die Rendite in der Ansparphase. Alle anderen Angaben bleiben gleich.</p>
     </div>
 
     <div class="panel">
-      <h2>Regeln im Überblick</h2>
-      <div class="tw"><table class="qual">
-        <tr><th></th><th class="a">Altersvorsorgedepot</th><th class="p">ETF-Police</th></tr>
-        <tr><td>Staatliche Förderung</td><td><span class="yes">Ja.</span> Grundzulage bis 540 €, Kinderzulage bis 300 € je Kind, Sonderausgabenabzug</td><td><span class="no">Nein.</span></td></tr>
-        <tr><td>Einzahlung</td><td>120 bis 6.840 € im Jahr, gefördert bis 1.800 €</td><td>Frei wählbar, Zuzahlungen möglich</td></tr>
-        <tr><td>Steuer in der Ansparphase</td><td><span class="yes">Keine.</span></td><td><span class="yes">Keine.</span> Auch Fondswechsel steuerfrei</td></tr>
-        <tr><td>Vorzeitige Verfügung</td><td><span class="no">Nur schädlich.</span> Zulagen und Steuervorteile werden zurückgefordert. Ausnahme: selbst genutztes Wohneigentum</td><td><span class="yes">Jederzeit.</span> Teilentnahme oder Kündigung, Gewinne mit Abgeltungsteuer</td></tr>
-        <tr><td>Auszahlung</td><td>Ab 65 (früher nur mit gesetzlicher Altersrente). Bis 30 % als Kapital, Rest als Auszahlplan bis mind. 85 oder Leibrente</td><td><span class="yes">Frei.</span> 100 % Kapital, Entnahmeplan oder lebenslange Rente</td></tr>
-        <tr><td>Besteuerung Auszahlung</td><td>Voll mit persönlichem Steuersatz (nachgelagert)</td><td>Kapital: Halbeinkünfteverfahren nach 12 Jahren und ab 62, zusätzlich 15 % Teilfreistellung. Rente: nur Ertragsanteil (z. B. 17 % mit 67)</td></tr>
-        <tr><td>Tod in der Ansparphase</td><td><span class="mid">Ehepartner:</span> Übertrag auf eigenen Vertrag ohne Förderverlust. <span class="no">Andere Erben:</span> Förderung wird zurückgefordert</td><td><span class="yes">Volles Guthaben</span> an die Bezugsberechtigten, einkommensteuerfrei</td></tr>
-        <tr><td>Kostendeckel</td><td>Standarddepot max. 1 % effektiv</td><td>Kein gesetzlicher Deckel</td></tr>
-        <tr><td>Garantie</td><td>Keine (Garantievarianten möglich)</td><td>Je nach Tarif keine oder teilweise</td></tr>
-      </table></div>
+      <details>
+        <summary>Jahresübersicht Ansparphase</summary>
+        <div class="tblwrap"><table id="tYears"></table></div>
+      </details>
     </div>
   </div>
 </div>
 
 <footer>
-  <div><strong>Rechenannahmen:</strong> Beide Varianten mit gleichem monatlichem Eigenbeitrag ab dem gewählten Sparbeginn und gleicher Rendite vor Kosten. Die Effektivkosten mindern die Rendite, Abschlusskosten sind darin enthalten. Zulagen werden zum Jahresende gutgeschrieben, die Steuererstattung aus der Günstigerprüfung fließt aufs Konto. Grenzsteuersatz heute nach Grundtarif 2026 ohne Soli und Kirchensteuer.</div>
-  <div><strong>Besteuerung:</strong> Altersvorsorgedepot: Auszahlungen aus geförderten Beiträgen voll steuerpflichtig, Anteile über 1.800 € Jahresbeitrag mit hälftiger Besteuerung der Erträge. Schädliche Verwendung (Kündigung, Vererbung an Nicht-Ehepartner): Rückzahlung aller Zulagen und Steuervorteile, Erträge mit persönlichem Steuersatz. ETF-Police: Kapitalauszahlung nach mind. 12 Jahren Laufzeit und ab 62 zur Hälfte steuerpflichtig, dazu 15 % Teilfreistellung; davor Abgeltungsteuer 26,375 % auf 85 % der Erträge. Lebenslange Rente mit Ertragsanteil. Todesfallleistung einkommensteuerfrei. Der Rückkaufswert kann in den ersten Jahren durch Abschlusskosten niedriger liegen.</div>
-  <div>Modellrechnung ohne Gewähr. Keine Anlage-, Steuer- oder Rechtsberatung. Wertpapieranlagen schwanken, vergangene Wertentwicklungen sind kein verlässlicher Indikator. Stand: September 2026, das BMF-Anwendungsschreiben zum Altersvorsorgedepot steht noch aus.</div>
+  <div><strong>Förderregeln (Gesetz zur Reform der privaten Altersvorsorge, Start 01.01.2027):</strong> Grundzulage 50 % auf die ersten 360 € Eigenbeitrag und 25 % auf 360–1.800 € (max. 540 €). Kinderzulage 1 € je eingezahltem Euro, max. 300 € je kindergeldberechtigtem Kind. Berufseinsteigerbonus einmalig 200 € bei Abschluss vor 25. Mindesteigenbeitrag 120 €/Jahr, Höchsteinzahlung 6.840 €/Jahr. Sonderausgabenabzug mit Günstigerprüfung auf Eigenbeitrag bis 1.800 € plus Zulagen. Auszahlung frühestens mit 65 (früher nur bei Bezug einer gesetzlichen Altersrente), spätestens mit 70; bis 30 % Teilkapital, Rest als Auszahlplan bis mindestens 85 oder Leibrente.</div>
+  <div><strong>Riester-Übertragung:</strong> Ab 01.01.2027 kann ein bestehender Riester-Vertrag ins Altersvorsorgedepot übertragen werden. Übertragen wird der Übertragungswert: Guthaben abzüglich noch nicht verrechneter Abschluss- und Vertriebskosten. Der alte Anbieter darf bei Verträgen unter 5 Jahren bis zu 150 € berechnen, danach ist der Wechsel kostenfrei. Der neue Anbieter darf einmalig bis zu 150 € verlangen. Bisherige Zulagen und Steuervorteile bleiben bei ordnungsgemäßer Übertragung erhalten. Eine bestehende Beitragsgarantie entfällt. Fondsanteile werden verkauft, übertragen wird Geld.</div>
+  <div><strong>Vereinfachungen:</strong> Beiträge monatlich, Zulagen jeweils zum Jahresende gutgeschrieben (tatsächlich zeitversetzt). Grenzsteuersatz nach Grundtarif 2026 ohne Soli und Kirchensteuer. Die Steuererstattung fließt aufs Konto, nicht ins Depot. Die Netto-Auszahlung ist eine grobe Schätzung: geförderte Anteile voll steuerpflichtig, ungeförderte Beiträge über 1.800 € mit hälftiger Besteuerung der Erträge. Das BMF-Anwendungsschreiben steht noch aus.</div>
+  <div>Diese Hochrechnung ist keine Garantie. Wertpapieranlagen schwanken, das Altersvorsorgedepot hat keine Beitragsgarantie. Vergangene Wertentwicklungen sind kein verlässlicher Indikator für die Zukunft. Keine Steuerberatung.</div>
 </footer>
 </div>
 
 <script>
 (function(){
-
+const MAXEIN=6840;
 const $=id=>document.getElementById(id);
-const eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
+const eur=(v,d=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
 const pct=v=>v.toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
-const EA={60:22,61:22,62:21,63:20,64:19,65:18,66:18,67:17,68:16,69:15,70:15};
 const NOW=new Date().getFullYear();
 const defaultKids=[7,4,2,1,0,0];
 
@@ -431,6 +479,8 @@ function renderKids(){
     box.appendChild(l);
   }
 }
+
+// Grenzsteuersatz nach § 32a EStG, Tarif 2026
 function grenz(zve){
   const x=Math.floor(zve);
   if(x<=12348) return 0;
@@ -439,161 +489,220 @@ function grenz(zve){
   if(x<=277825) return .42;
   return .45;
 }
+
+function simulate(p, renditeOverride){
+  const rNet=((renditeOverride??p.rendite)-p.kosten)/100;
+  const rm=Math.pow(1+rNet,1/12)-1;
+  const startAge=p.start-p.gebj;
+  const years=Math.max(0,p.rente-startAge);
+  const RU=riesterUe(p);
+  let Vg=RU.wert,Vu=0,Cu=0;
+  const T={eigen:0,grund:0,kind:0,bonus:0,steuer:0,riester:RU.wert};
+  const rows=[], path=[{age:startAge,rie:RU.wert,eigen:0,zul:0,total:RU.wert}];
+  let cumE=0,cumZ=0;
+  for(let y=0;y<years;y++){
+    const age=startAge+y, yr=p.start+y;
+    let annual=Math.min(p.beitrag*12*Math.pow(1+p.dyn/100,y),MAXEIN);
+    const eg=Math.min(annual,1800), f=annual>0?eg/annual:0;
+    const m=annual/12;
+    for(let k=0;k<12;k++){Vg=Vg*(1+rm)+m*f;Vu=Vu*(1+rm)+m*(1-f);}
+    Cu+=annual-eg;
+    let grund=0,kind=0,bonus=0,nk=0;
+    if(annual>=120){
+      grund=.5*Math.min(eg,360)+.25*Math.max(0,eg-360);
+      p.kids.forEach(b=>{const ka=yr-b; if(ka>=0&&ka<p.kgBis){nk++;kind+=Math.min(300,eg);}});
+      if(y===0&&age<25) bonus=200;
+    }
+    const zul=grund+kind+bonus;
+    Vg+=zul;
+    const abzug=eg+grund+kind;
+    const steuer=Math.max(0,abzug*p.gs-(grund+kind));
+    T.eigen+=annual;T.grund+=grund;T.kind+=kind;T.bonus+=bonus;T.steuer+=steuer;
+    cumE+=annual;cumZ+=zul;
+    rows.push({yr,age,annual,grund,kind,bonus,nk,steuer,V:Vg+Vu});
+    path.push({age:age+1,rie:RU.wert,eigen:cumE,zul:cumZ,total:Vg+Vu});
+  }
+  const V=Vg+Vu;
+  // Auszahlung
+  const tk=V*p.tk/100, R=V-tk;
+  const n=Math.max(1,(p.bis-p.rente)*12);
+  const ra=Math.pow(1+p.rendAus/100,1/12)-1;
+  const pmt=ra>0?R*ra/(1-Math.pow(1+ra,-n)):R/n;
+  const shareG=V>0?Vg/V:1, shareU=1-shareG;
+  const gainFracU=Vu>0?Math.max(0,(Vu-Cu)/Vu):0;
+  const taxM=pmt*shareG*p.st+pmt*shareU*gainFracU*.5*p.st;
+  const pay=[]; let Rr=R;
+  for(let a=p.rente;a<=p.bis;a++){pay.push({age:a,total:Math.max(0,Rr)});for(let k=0;k<12;k++)Rr=Rr*(1+ra)-pmt;}
+  // Riester-Guthaben allein: im AVD vs. beitragsfrei im Riester
+  const wertT=Math.max(0,p.r.gut-Math.max(0,p.r.kost));
+  const rueAVD=wertT*Math.pow(1+rNet,years);
+  const keepAt=z=>p.r.gut*Math.pow(1+z/100,years);
+  const rueKeep=keepAt(p.r.rend);
+  const pmtOf=K=>ra>0?K*ra/(1-Math.pow(1+ra,-n)):K/n;
+  return {RU,rueAVD,rueKeep,keepAt,pmtOf,wertT,startAge,years,V,Vg,Vu,T,rows,path,pay,tk,pmt,net:pmt-taxM,tkNet:tk*(1-p.st*(shareG+shareU*gainFracU*.5))};
+}
+
+function riesterUe(p){
+  const r=p.r;
+  if(!r.on) return {wert:0,kost:0,gut:0};
+  const kost=Math.max(0,r.kost);
+  return {gut:r.gut,kost,wert:Math.max(0,r.gut-kost)};
+}
+
 function read(){
   const zve=+$('zve').value||0, verh=$('fam').value==='verh';
   const gsAuto=verh?grenz(zve/2):grenz(zve);
-  $('gsHint').textContent='automatisch: '+pct(gsAuto*100)+(verh?' (Splittingtarif)':' (Grundtarif)');
   const ov=$('gsOverride').value;
+  $('gsHint').textContent='automatisch: '+pct(gsAuto*100)+(verh?' (Splittingtarif)':' (Grundtarif)');
   const kids=[];for(let i=0;i<+$('nk').value;i++){const e=$('kid'+i);if(e)kids.push(NOW-(+e.value||0));}
-  return {name:$('name').value.trim(),start:+$('start').value,gebj:NOW-(+$('alter').value||0),rente:+$('rente').value,verh,
-    gs:(ov!==''?+ov:gsAuto*100)/100,kids,kgBis:+$('kgBis').value,
-    beitrag:Math.min(570,Math.max(10,+$('beitrag').value||0)),rendite:+$('rendite').value||0,
-    kA:+$('kA').value||0,kP:+$('kP').value||0,st:(+$('stAlter').value||0)/100,
-    rendAus:+$('rendAus').value||0,rf:+$('rf').value||0,evAge:+$('evAge').value||0,stErbe:(+$('stErbe').value||0)/100};
+  return {
+    name:$('name').value.trim(),start:+$('start').value, gebj:NOW-(+$('alter').value||0), rente:+$('rente').value,
+    gs:(ov!==''?+ov:gsAuto*100)/100, kids, kgBis:+$('kgBis').value,
+    beitrag:Math.max(0,+$('beitrag').value||0), dyn:+$('dyn').value||0,
+    rendite:+$('rendite').value||0, kosten:+$('kosten').value||0,
+    r:{on:$('rOn').checked, gut:Math.max(0,+$('rGut').value||0), kost:+$('rKost').value||0, rend:+$('rRend').value||0,
+       gar:$('rGar').value===''?null:+$('rGar').value},
+    tk:+$('tk').value, bis:+$('bis').value, rendAus:+$('rendAus').value||0, st:(+$('stAlter').value||0)/100
+  };
 }
 
-function simulate(p){
-  const startAge=p.start-p.gebj, years=Math.max(1,p.rente-startAge);
-  const mA=Math.pow(1+(p.rendite-p.kA)/100,1/12)-1, mP=Math.pow(1+(p.rendite-p.kP)/100,1/12)-1;
-  let Vg=0,Vu=0,Cu=0,VP=0,E=0,Z=0,S=0;
-  const path=[{age:startAge,A:0,P:0,E:0,Z:0,S:0,Vg:0,Vu:0,Cu:0}];
-  for(let y=0;y<years;y++){
-    const age=startAge+y, yr=p.start+y, annual=p.beitrag*12;
-    const eg=Math.min(annual,1800), f=eg/annual, m=annual/12;
-    for(let k=0;k<12;k++){Vg=Vg*(1+mA)+m*f;Vu=Vu*(1+mA)+m*(1-f);VP=VP*(1+mP)+m;}
-    Cu+=annual-eg; E+=annual;
-    let grund=0,kind=0,bonus=0;
-    if(annual>=120){
-      grund=.5*Math.min(eg,360)+.25*Math.max(0,eg-360);
-      p.kids.forEach(b=>{const ka=yr-b;if(ka>=0&&ka<p.kgBis)kind+=Math.min(300,eg);});
-      if(y===0&&age<25)bonus=200;
-    }
-    Vg+=grund+kind+bonus; Z+=grund+kind+bonus;
-    S+=Math.max(0,(eg+grund+kind)*p.gs-(grund+kind));
-    path.push({age:age+1,A:Vg+Vu,P:VP,E,Z,S,Vg,Vu,Cu});
-  }
-  return {startAge,years,path,end:path[path.length-1]};
-}
-
-function annuityPmt(V,p){
-  const n=Math.max(1,(85-p.rente)*12), r=Math.pow(1+p.rendAus/100,1/12)-1;
-  return r>0?V*r/(1-Math.pow(1+r,-n)):V/n;
-}
-
-function results(p,s){
-  const e=s.end, yrs=s.years;
-  const A=e.A, P=e.P;
-  const shareU=A>0?e.Vu/A:0, gainU=e.Vu>0?Math.max(0,(e.Vu-e.Cu)/e.Vu):0;
-  const avdTaxRate=p.st*((1-shareU)+shareU*gainU*.5);   // effektiver Steueranteil je Euro Auszahlung
-  const gainP=Math.max(0,P-e.E), fracGainP=P>0?gainP/P:0;
-  const polPriv=(yrs>=12&&p.rente>=62);
-  const polTaxRateCap=polPriv?fracGainP*.85*.5*p.st:fracGainP*.85*.26375;
-  const R={};
-  // 1 Kapital brutto
-  R.kap={a:A,p:P};
-  // 2 Maximale Einmalauszahlung netto
-  R.lump={a:.3*A*(1-avdTaxRate),p:P*(1-polTaxRateCap),aMeta:'max. 30 % als Kapital, Rest verrentet',pMeta:'100 % als Kapital'};
-  // 3 Entnahmeplan bis 85 netto
-  const pa=annuityPmt(A,p), pp=annuityPmt(P,p);
-  R.plan={a:pa*(1-avdTaxRate),p:pp*(1-polTaxRateCap),aMeta:'brutto '+eur(pa),pMeta:'brutto '+eur(pp)};
-  // 4 lebenslange Rente netto
-  const ra=A/1e4*p.rf, rp=P/1e4*p.rf, ea=(EA[p.rente]??17)/100;
-  R.rente={a:ra*(1-avdTaxRate),p:rp*(1-ea*p.st),aMeta:'brutto '+eur(ra)+', voll steuerpflichtig',pMeta:'brutto '+eur(rp)+', Ertragsanteil '+pct(ea*100)};
-  // Ereignis
-  let ev=Math.min(Math.max(p.evAge,s.startAge+1),p.rente-1);
-  const k=ev-s.startAge, x=s.path[Math.max(0,Math.min(k,s.path.length-1))];
-  const evYears=k;
-  const avdGainX=Math.max(0,x.A-x.E-x.Z);
-  const avdSchaed=x.A-x.Z-x.S;               // nach Rückzahlung der Förderung, vor Steuer
-  const gainPX=Math.max(0,x.P-x.E);
-  const polEarlyTax=(evYears>=12&&ev>=62)?gainPX*.85*.5*p.gs:gainPX*.85*.26375;
-  R.ev=ev;
-  R.kuend={a:avdSchaed-avdGainX*p.gs,p:x.P-polEarlyTax,aMeta:'Rückzahlung Förderung '+eur(x.Z+x.S),pMeta:'Steuer auf Gewinne '+eur(polEarlyTax)};
-  R.erbePartner={a:x.A,p:x.P,aMeta:'Übertrag auf Vertrag des Partners',pMeta:'einkommensteuerfrei'};
-  R.erbeKind={a:avdSchaed-avdGainX*p.stErbe,p:x.P,aMeta:'Rückforderung '+eur(x.Z+x.S)+' + Steuer',pMeta:'einkommensteuerfrei'};
-  R.foerd={a:e.Z+e.S,p:0,aMeta:'Zulagen '+eur(e.Z)+' + Steuer '+eur(e.S),pMeta:''};
-  R.netto={a:e.E-e.S,p:e.E,aMeta:'Eigenbeiträge abzüglich Steuererstattung',pMeta:'Eigenbeiträge'};
-  R.polPriv=polPriv; R.x=x;
-  return R;
-}
-
-function row(label,o,opts={}){
-  const lowBetter=opts.low;
-  const aBest=lowBetter?o.a<o.p:o.a>o.p, pBest=lowBetter?o.p<o.a:o.p>o.a;
-  const d=Math.abs(o.a-o.p);
-  const unit=opts.unit||'';
-  return `<tr><td>${label}${opts.meta?'<span class="meta">'+opts.meta+'</span>':''}</td>`+
-    `<td class="${aBest?'best a':''}">${eur(o.a)}${unit}${o.aMeta?'<span class="meta">'+o.aMeta+'</span>':''}</td>`+
-    `<td class="${pBest?'best p':''}">${eur(o.p)}${unit}${o.pMeta?'<span class="meta">'+o.pMeta+'</span>':''}</td>`+
-    `<td>${d<1?'<span class="diff">gleich</span>':(aBest?'<span class="win a">AVD</span>':'<span class="win p">Police</span>')}<span class="meta">${d<1?'':'+'+eur(d)+unit}</span></td></tr>`;
-}
-
-function chart(s,p,R){
-  const W=760,H=290,L=62,Rr=14,T=16,B=34, pts=s.path;
-  const a0=pts[0].age,a1=pts[pts.length-1].age;
-  const maxV=Math.max(1,...pts.map(d=>Math.max(d.A,d.P)));
+function chart(r,p){
+  const W=760,H=300,L=62,R=14,T=14,B=34;
+  const pts=r.path, pay=r.pay;
+  const a0=r.startAge, a1=p.bis;
+  const maxV=Math.max(1,...pts.map(d=>d.total),...pay.map(d=>d.total));
   const step=niceStep(maxV/4), top=Math.ceil(maxV/step)*step;
-  const X=a=>L+(a-a0)/Math.max(1,a1-a0)*(W-L-Rr), Y=v=>T+(1-v/top)*(H-T-B);
-  let s2=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px" role="img" aria-label="Kapitalentwicklung beider Varianten">`;
-  for(let v=0;v<=top+1e-6;v+=step){s2+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line-soft)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${fmtK(v)}</text>`;}
-  const tick=(a1-a0)>30?10:5;
-  for(let a=Math.ceil(a0/tick)*tick;a<=a1;a+=tick)s2+=`<text x="${X(a)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--muted)">${a}</text>`;
-  const line=(key,col,dash)=>`<path d="M${pts.map(d=>X(d.age)+','+Y(d[key])).join(' L')}" fill="none" stroke="${col}" stroke-width="${dash?1.5:2.5}" ${dash?'stroke-dasharray="5 4"':''}/>`;
-  const area=(key,col)=>`<path d="M${X(a0)},${Y(0)} L${pts.map(d=>X(d.age)+','+Y(d[key])).join(' L')} L${X(a1)},${Y(0)} Z" fill="${col}"/>`;
-  s2+=area('A','var(--avd-soft)')+area('P','var(--pol-soft)');
-  s2+=line('E','var(--muted)',true)+line('P','var(--pol)')+line('A','var(--avd)');
-  const xe=X(R.ev);
-  s2+=`<line x1="${xe}" x2="${xe}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-opacity=".5" stroke-dasharray="2 3"/><text x="${xe+5}" y="${T+10}" font-size="11" fill="var(--muted)">Ereignis mit ${R.ev}</text>`;
-  const e=pts[pts.length-1];
-  const ya=Y(e.A), yp=Y(e.P), gap=Math.abs(ya-yp)<16;
-  s2+=`<circle cx="${X(a1)}" cy="${ya}" r="4.5" fill="var(--avd)"/><circle cx="${X(a1)}" cy="${yp}" r="4.5" fill="var(--pol)"/>`;
-  s2+=`<text x="${X(a1)-8}" y="${(gap&&ya>yp?ya+16:ya-8)}" text-anchor="end" font-size="13" font-weight="700" fill="var(--avd)">${eur(e.A)}</text>`;
-  s2+=`<text x="${X(a1)-8}" y="${(gap&&yp>=ya?yp+16:yp-8)}" text-anchor="end" font-size="13" font-weight="700" fill="var(--pol)">${eur(e.P)}</text>`;
-  $('chart').innerHTML=s2+'</svg>';
+  const X=a=>L+(a-a0)/(Math.max(1,a1-a0))*(W-L-R);
+  const Y=v=>T+(1-v/top)*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px" role="img" aria-label="Depotwert nach Alter">`;
+  for(let v=0;v<=top+1e-6;v+=step){
+    s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${fmtK(v)}</text>`;
+  }
+  const span=a1-a0, tick=span>40?10:5;
+  for(let a=Math.ceil(a0/tick)*tick;a<=a1;a+=tick){
+    s+=`<text x="${X(a)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--muted)">${a}</text>`;
+  }
+  s+=`<text x="${W-R}" y="${H-0}" text-anchor="end" font-size="11" fill="var(--muted)">Alter</text>`;
+  const area=(arrTop,arrBot,col)=>{
+    let d='M'+arrTop.map(q=>X(q[0])+','+Y(q[1])).join(' L');
+    d+=' L'+arrBot.slice().reverse().map(q=>X(q[0])+','+Y(q[1])).join(' L')+' Z';
+    return `<path d="${d}" fill="${col}"/>`;
+  };
+  if(pts.length>1){
+    const rr=pts.map(d=>[d.age,d.rie]), e=pts.map(d=>[d.age,d.rie+d.eigen]), z=pts.map(d=>[d.age,Math.min(Math.max(d.total,d.rie),d.rie+d.eigen+d.zul)]), t=pts.map(d=>[d.age,Math.max(d.total,d.rie)]), zero=pts.map(d=>[d.age,0]);
+    s+=area(t,z,'var(--l-ertrag)')+area(z,e,'var(--l-zul)')+area(e,rr,'var(--l-eigen)');
+    if(pts[0].rie>0) s+=area(rr,zero,'var(--l-riester)');
+  }
+  if(pay.length>1){
+    const first=[[pay[0].age,pay[0].total]];
+    const t=pay.map(d=>[d.age,d.total]), zero=pay.map(d=>[d.age,0]);
+    s+=area(t,zero,'var(--l-pay)');
+  }
+  // retirement marker
+  const xr=X(p.rente);
+  s+=`<line x1="${xr}" x2="${xr}" y1="${T}" y2="${H-B}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 3"/>`;
+  const last=pts[pts.length-1];
+  s+=`<circle cx="${xr}" cy="${Y(last.total)}" r="5" fill="var(--gold)" stroke="var(--surface)" stroke-width="2"/>`;
+  const lx=xr>W*0.6?xr-8:xr+8, anc=xr>W*0.6?'end':'start';
+  s+=`<text x="${lx}" y="${Math.max(T+12,Y(last.total)-10)}" text-anchor="${anc}" font-size="13" font-weight="700" fill="var(--ink)">${eur(last.total)} mit ${p.rente}</text>`;
+  s+='</svg>';
+  $('chart').innerHTML=s;
 }
 function niceStep(x){const e=Math.pow(10,Math.floor(Math.log10(x||1)));const f=x/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
 function fmtK(v){return v>=1e6?(v/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio':v>=1e3?Math.round(v/1e3)+' T':String(Math.round(v));}
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 function update(){
-  const p=read(), s=simulate(p), R=results(p,s);
-  $('forLine').innerHTML='Vergleich für <b>'+(p.name?esc(p.name):'–')+'</b>';
-  $('ageNote').innerHTML='Alter bei Sparbeginn '+p.start+': <b>'+s.startAge+'</b> · Laufzeit: <b>'+s.years+' Jahre</b>'+
-    (p.rente<65?'<br>Das Altersvorsorgedepot zahlt vor 65 nur aus, wenn bereits eine gesetzliche Altersrente bezogen wird.':'')+
-    (!R.polPriv?'<br>Police: unter 12 Jahren Laufzeit oder vor 62 gilt kein Halbeinkünfteverfahren.':'');
-  document.querySelectorAll('.kRA').forEach(e=>e.textContent=p.rente);
-  $('vA').textContent=eur(R.kap.a); $('vP').textContent=eur(R.kap.p);
-  $('sA').innerHTML='Eigenbeiträge '+eur(s.end.E)+' · Zulagen '+eur(s.end.Z)+'<br>plus Steuererstattung '+eur(s.end.S)+' aufs Konto';
-  $('sP').innerHTML='Eigenbeiträge '+eur(s.end.E)+' · keine Förderung<br>Kosten '+pct(p.kP)+' statt '+pct(p.kA);
+  const p=read();
+  const r=simulate(p);
+  $('forLine').innerHTML='Vorsorgeberechnung für <b>'+(p.name?esc(p.name):'–')+'</b>';
+  $('ageNote').innerHTML=r.startAge<0?'Bitte ein gültiges Geburtsjahr eingeben.':
+    'Alter bei Sparbeginn '+p.start+': <b>'+r.startAge+'</b> · Ansparzeit: <b>'+r.years+' Jahre</b>'+(r.startAge<25?' · <span class="pill">Berufseinsteigerbonus 200 €</span>':'')+(p.rente<65?'<br>Vor 65 nur möglich, wenn bereits eine gesetzliche Altersrente bezogen wird.':'');
+  $('tkVal').textContent=p.tk+' %';
+  $('kRA').textContent=p.rente;
+  $('kDepot').textContent=eur(r.V);
+  $('kDepotSub').textContent='Eingezahlt: '+eur(r.T.eigen)+(r.RU.wert>0?' · Riester-Übertrag: '+eur(r.RU.wert):'');
+  const hasR=p.r.gut>0;
+  $('rPanel').hidden=!hasR; $('lgR').hidden=!p.r.on;
+  $('rKostLbl').style.opacity=p.r.on?1:.45; $('rKost').disabled=!p.r.on;
+  $('rRendSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===p.r.rend)));
+  if(hasR){
+    const diff=r.rueAVD-r.rueKeep, Y=p.rente;
+    $('rState').innerHTML=p.r.on
+      ?'Eingerechnet ist die <b>Übertragung</b>: '+eur(r.wertT)+' fließen '+p.start+' ins Altersvorsorgedepot und sind im Depotwert oben enthalten.'
+      :'Eingerechnet ist der <b>Verbleib im Riester</b>: Das Guthaben ist im Depotwert oben nicht enthalten und wächst beitragsfrei mit '+pct(p.r.rend)+' weiter.';
+    $('tRUe').innerHTML=
+      `<tr><th>Wenn das Geld im Riester bleibt</th><th></th></tr>`+
+      `<tr><td>Guthaben heute</td><td>${eur(p.r.gut)}</td></tr>`+
+      `<tr><td>Zins bis zur Rente (beitragsfrei)</td><td>${pct(p.r.rend)}</td></tr>`+
+      `<tr class="sum"><td>Wert mit ${Y}</td><td>${eur(r.rueKeep)}</td></tr>`+
+      `<tr><td>als Auszahlung bis ${p.bis} ca.</td><td>${eur(r.pmtOf(r.rueKeep))} / Monat</td></tr>`+
+      `<tr><td>Ertrag bis zur Rente</td><td>+ ${eur(r.rueKeep-p.r.gut)}</td></tr>`+
+      (p.r.gar!=null?`<tr><td>Beitragsgarantie</td><td>${eur(p.r.gar)} bleibt</td></tr>`:'');
+    const rows=[1,2,3].map(z=>`<tr${z===p.r.rend?' class="sel"':''}><td>Im Riester mit ${pct(z)}</td><td>${eur(r.keepAt(z))}</td></tr>`).join('')+
+      ([1,2,3].includes(p.r.rend)?'':`<tr class="sel"><td>Im Riester mit ${pct(p.r.rend)}</td><td>${eur(r.rueKeep)}</td></tr>`);
+    $('tRVgl').innerHTML=
+      `<tr><th>Guthaben mit ${Y}</th><th></th></tr>`+rows+
+      `<tr><td>Im Altersvorsorgedepot (${pct(p.rendite-p.kosten)} netto)</td><td>${eur(r.rueAVD)}</td></tr>`+
+      `<tr class="sum"><td>${diff>=0?'Vorteil Übertragung':'Vorteil Riester'}</td><td class="${diff>=0?'good':''}" style="${diff<0?'color:var(--warn)':''}">+ ${eur(Math.abs(diff))}</td></tr>`+
+      `<tr><td>entspricht monatlich ca.</td><td>${diff>=0?'+':'−'} ${eur(Math.abs(r.pmtOf(r.rueAVD)-r.pmtOf(r.rueKeep)))}</td></tr>`;
+    const vors=simulate(p,p.rendite-2).rueAVD;
+    let n='Verglichen wird nur das bestehende Riester-Guthaben. Die neuen Beiträge laufen in beiden Fällen ins Altersvorsorgedepot. Auszahlung jeweils als Auszahlplan bis '+p.bis+' mit '+pct(p.rendAus)+' Verzinsung, vor Steuern.';
+    if(p.r.gar!=null&&vors<p.r.gar) n+=' <b style="color:var(--warn)">Achtung:</b> Im vorsichtigen Szenario ('+pct(p.rendite-2)+') liegt der übertragene Betrag mit '+eur(vors)+' unter der bisherigen Garantie.';
+    if(r.years<12) n+=' Bei weniger als 12 Jahren bis zur Rente wiegt der Verlust der Garantie schwerer.';
+    $('rNote').innerHTML=n;
+  }
+  $('kRente').textContent=eur(r.pmt);
+  $('kRenteSub').innerHTML='brutto bis '+p.bis+' · ca. '+eur(r.net)+' netto'+(p.tk>0?'<br>plus Teilkapital '+eur(r.tk)+' brutto':'');
+  const foerd=r.T.grund+r.T.kind+r.T.bonus;
+  $('kFoerd').textContent=eur(foerd+r.T.steuer);
+  $('kFoerdSub').innerHTML='Zulagen '+eur(foerd)+(r.T.steuer>0?' · Steuervorteil '+eur(r.T.steuer):'');
 
-  let t=`<tr><th></th><th class="a">Altersvorsorgedepot</th><th class="p">ETF-Police</th><th>Vorteil</th></tr>`;
-  t+=`<tr class="grp"><td colspan="4">Ansparphase</td></tr>`;
-  t+=row('Staatliche Förderung gesamt',R.foerd);
-  t+=row('Eigener Nettoaufwand',R.netto,{low:true});
-  t+=`<tr class="grp"><td colspan="4">Ab Rentenbeginn mit ${p.rente}</td></tr>`;
-  t+=row('Kapital brutto',R.kap);
-  t+=row('Größte Kapitalauszahlung netto',R.lump);
-  t+=row('Entnahmeplan bis 85, netto',R.plan,{meta:'monatlich'});
-  t+=row('Lebenslange Rente, netto',R.rente,{meta:'monatlich'});
-  t+=`<tr class="grp"><td colspan="4">Wenn mit ${R.ev} etwas dazwischenkommt</td></tr>`;
-  t+=row('Vertrag auflösen, netto',R.kuend);
-  t+=row('Todesfall, Erbe Ehepartner',R.erbePartner);
-  t+=row('Todesfall, Erbe Kinder',R.erbeKind);
-  $('tCmp').innerHTML=t;
+  // year 1
+  const y1=r.rows[0]||{annual:0,grund:0,kind:0,bonus:0,steuer:0,nk:0};
+  const z1=y1.grund+y1.kind+y1.bonus;
+  $('tYear').innerHTML=
+    `<tr><td>Eigenbeitrag</td><td>${eur(y1.annual)}</td></tr>`+
+    `<tr><td>Grundzulage</td><td>${eur(y1.grund)}</td></tr>`+
+    `<tr><td>Kinderzulage (${y1.nk} ${y1.nk===1?'Kind':'Kinder'})</td><td>${eur(y1.kind)}</td></tr>`+
+    (y1.bonus?`<tr><td>Berufseinsteigerbonus</td><td>${eur(y1.bonus)}</td></tr>`:'')+
+    `<tr class="sum"><td>Einzahlung ins Depot</td><td>${eur(y1.annual+z1)}</td></tr>`+
+    `<tr><td>+ Steuererstattung (Günstigerprüfung)</td><td>${eur(y1.steuer)}</td></tr>`+
+    `<tr><td>Grenzsteuersatz</td><td>${pct(p.gs*100)}</td></tr>`;
+  const net=y1.annual-y1.steuer;
+  $('quoteNote').innerHTML=y1.annual>0?
+    `Förderquote: <span class="good">${pct((z1+y1.steuer)/y1.annual*100)}</span> auf den Eigenbeitrag. Tatsächlicher Nettoaufwand ${eur(net)} für ${eur(y1.annual+z1)} im Depot.`+
+    (y1.annual<120?'<br>Unter 120 € Jahresbeitrag gibt es keine Zulagen.':'')+
+    (y1.annual>1800?'<br>Der Anteil über 1.800 € ist ungefördert.':''):'Bitte einen Beitrag eingeben.';
 
-  // Fazit
-  const dK=R.kap.a-R.kap.p, dR=R.rente.a-R.rente.p, dKind=R.erbeKind.p-R.erbeKind.a, dKu=R.kuend.p-R.kuend.a, dL=R.lump.p-R.lump.a;
-  let f=[];
-  f.push(`<p>${dK>=0?`Bis zum Rentenbeginn baut das <b>Altersvorsorgedepot</b> ${eur(dK)} mehr Kapital auf.`:`Bis zum Rentenbeginn baut die <b>ETF-Police</b> ${eur(-dK)} mehr Kapital auf.`} Der Staat gibt beim Depot insgesamt ${eur(R.foerd.a)} dazu, davon ${eur(s.end.Z)} als Zulagen direkt ins Depot.</p>`);
-  f.push(`<p>Im Ruhestand kommt es auf die Steuer an. Beim Depot ist jede Auszahlung voll steuerpflichtig. Bei der Police zählt als Rente nur der Ertragsanteil. ${dR>=0?`Als lebenslange Rente liegt trotzdem das Depot mit ${eur(dR)} netto im Monat vorn.`:`Als lebenslange Rente liegt deshalb die Police mit ${eur(-dR)} netto im Monat vorn.`}</p>`);
-  f.push(`<p>Die Police ist flexibler. Sie kann komplett als Kapital ausgezahlt werden${dL>0?`, das sind ${eur(dL)} mehr als die 30 % beim Depot`:''}. Wird der Vertrag mit ${R.ev} aufgelöst, bleiben bei der Police ${eur(Math.abs(dKu))} ${dKu>=0?'mehr':'weniger'}. Stirbt der Kunde mit ${R.ev} und erben die Kinder, erhalten sie aus der Police ${eur(Math.abs(dKind))} ${dKind>=0?'mehr':'weniger'}, weil beim Depot die Förderung zurückgezahlt werden muss.</p>`);
-  f.push(`<p>Oft sinnvoll ist eine Kombination: Das Altersvorsorgedepot bis zur vollen Förderung mit 150 € im Monat, alles darüber in die ETF-Police.</p>`);
-  $('fazit').innerHTML=f.join('');
+  // composition
+  const zulT=foerd, ertr=Math.max(0,r.V-r.T.eigen-zulT-r.T.riester), tot=Math.max(1,r.V);
+  $('compBar').innerHTML=`<span style="width:${r.T.riester/tot*100}%;background:var(--l-riester)"></span><span style="width:${r.T.eigen/tot*100}%;background:var(--l-eigen)"></span><span style="width:${zulT/tot*100}%;background:var(--l-zul)"></span><span style="width:${ertr/tot*100}%;background:var(--l-ertrag)"></span>`;
+  $('tComp').innerHTML=
+    (r.T.riester>0?`<tr><td><i class="sw" style="background:var(--l-riester)"></i>Riester-Übertrag</td><td>${eur(r.T.riester)}</td></tr>`:'')+
+    `<tr><td><i class="sw" style="background:var(--l-eigen)"></i>Eigenbeiträge</td><td>${eur(r.T.eigen)}</td></tr>`+
+    `<tr><td><i class="sw" style="background:var(--l-zul)"></i>Zulagen</td><td>${eur(zulT)}</td></tr>`+
+    `<tr><td><i class="sw" style="background:var(--l-ertrag)"></i>Erträge</td><td>${eur(ertr)}</td></tr>`+
+    `<tr class="sum"><td>Depotwert mit ${p.rente}</td><td>${eur(r.V)}</td></tr>`+
+    `<tr><td>Steuererstattungen (aufs Konto)</td><td>${eur(r.T.steuer)}</td></tr>`;
 
-  chart(s,p,R);
+  // scenarios
+  const sc=[['Vorsichtig',p.rendite-2],['Basis',p.rendite],['Chancenreich',p.rendite+2]];
+  let h='<tr><th>Szenario</th><th>Rendite</th><th>Depot mit '+p.rente+'</th><th>Monatl. bis '+p.bis+'</th><th>Netto ca.</th></tr>';
+  sc.forEach(([n,rv])=>{const s=simulate(p,rv);h+=`<tr><td>${n}</td><td>${pct(rv)}</td><td>${eur(s.V)}</td><td>${eur(s.pmt)}</td><td>${eur(s.net)}</td></tr>`;});
+  $('tScen').innerHTML=h;
+
+  // years
+  let t='<tr><th>Jahr</th><th>Alter</th><th>Eigenbeitrag</th><th>Grundzul.</th><th>Kinderzul.</th><th>Bonus</th><th>Steuervorteil</th><th>Depotwert</th></tr>';
+  r.rows.forEach(w=>{t+=`<tr><td>${w.yr}</td><td>${w.age}</td><td>${eur(w.annual)}</td><td>${eur(w.grund)}</td><td>${eur(w.kind)}</td><td>${eur(w.bonus)}</td><td>${eur(w.steuer)}</td><td>${eur(w.V)}</td></tr>`;});
+  $('tYears').innerHTML=t;
+
+  chart(r,p);
 }
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 $('nk').addEventListener('change',()=>{renderKids();update();});
+$('rRendSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;$('rRend').value=b.dataset.v;update();});
 $('f').addEventListener('input',update);
 $('f').addEventListener('change',update);
 $('f').addEventListener('submit',e=>e.preventDefault());

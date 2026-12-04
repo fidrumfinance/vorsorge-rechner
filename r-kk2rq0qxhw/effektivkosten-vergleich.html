@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ETF-Sparplan oder ETF-Police</title>
+<title>Effektivkosten-Vergleich</title>
 <!--RB-STANDARD-->
+<meta name="robots" content="noindex">
 <style id="rb-standard">
 /* ===== Rechner-Standard: gemeinsames Design aller Rechner =====
    Quelle: standard/rechner-standard.css – wird per tools/build_standard.py
@@ -203,6 +204,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
       else if (B.short) { e.textContent = B.short; e.hidden = false; }
       else e.hidden = true;
     });
+    if (!document.getElementById('rb-disclaimer')) {
+      var d = document.createElement('div'); d.id = 'rb-disclaimer';
+      d.setAttribute('style', 'max-width:900px;margin:32px auto 24px;padding:0 20px;font:12px/1.5 system-ui,-apple-system,sans-serif;color:#6b7280;text-align:center');
+      d.textContent = 'Unverbindliche Modellrechnung zur Veranschaulichung. Keine Anlage-, Steuer- oder Versicherungsberatung und kein Angebot. '
+        + 'Die Ergebnisse beruhen auf vereinfachten Annahmen und sind keine Zusage künftiger Werte. Maßgeblich sind ausschließlich die Unterlagen des jeweiligen Anbieters.';
+      document.body.appendChild(d);
+    }
     var t = document.querySelector('.rb-title');
     if (t && !document.body.hasAttribute('data-rb-titled')) { document.title = t.textContent.trim() + (B.name ? ' – ' + B.name : ''); document.body.setAttribute('data-rb-titled', ''); }
   }
@@ -290,320 +298,239 @@ tr.sw td{background:var(--gold-soft)}
 .disclaimer{max-width:1180px;margin:0 auto;padding:0 20px 36px;font-size:.82rem;color:var(--muted)}
 .disclaimer p{margin:4px 0;max-width:110ch}
 @media (prefers-reduced-motion:no-preference){ .v .num{transition:color .2s} }
+
+input[type=text]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.v .sub2{font-size:.88rem;color:var(--muted);margin-top:2px}
+.v.diff .sub2{color:#C9D2E3}
+tr.hl td{background:var(--gold-soft);font-weight:700}
+td.neg{color:var(--rb-neg)} td.pos{color:var(--good)}
+.lesart{border-left:3px solid var(--gold);padding:6px 0 6px 14px;margin:18px 0 0;max-width:78ch}
 </style>
 </head>
 <body>
 <header class="rb-header">
   <div class="rb-brand">
     <div class="rb-logo" data-rb="logo"></div>
-    <div><div class="rb-title">ETF-Sparplan oder ETF-Police</div><div class="rb-sub" data-rb="name"></div></div>
+    <div><div class="rb-title">Effektivkosten-Vergleich</div><div class="rb-sub" data-rb="name"></div></div>
   </div>
   <div class="rb-header-right"><div class="rb-badge">Vermögen aufbauen</div></div>
 </header>
 <div class="rb-intro">
-  <h1>ETF-Sparplan oder ETF-Police?</h1>
-  <p>Gleiche Bruttorendite, unterschiedliche Besteuerung und Kosten: Passen Sie die Annahmen an und sehen Sie sofort, welche Variante nach Steuern vorne liegt.</p>
+  <h1>Was kosten Zehntelprozente?</h1>
+  <p>Zwei Policen, gleiche Beiträge, gleiche Rendite – nur die Effektivkosten unterscheiden sich. Tragen Sie beide Angebote ein und sehen Sie, wie viel Kapital der Unterschied bis zum Rentenbeginn ausmacht.</p>
 </div>
 
 <main class="rb-main">
   <aside class="panel" aria-label="Eingaben">
     <fieldset>
-      <legend>Sparplan</legend>
-      <div class="f"><label for="rate">Sparrate <span>€ / Monat</span></label>
-        <div class="row"><input type="range" id="rate_r" min="25" max="1500" step="25"><input type="number" id="rate" min="0" step="5"></div></div>
+      <legend>Gemeinsame Annahmen</legend>
+      <div class="f"><label for="rate">Monatlicher Beitrag <span>€</span></label>
+        <div class="row"><input type="range" id="rate_r" min="10" max="1000" step="5"><input type="number" id="rate" min="0" step="5"></div></div>
       <div class="f"><label for="lump">Einmalbetrag zu Beginn <span>€</span></label>
         <div class="row"><input type="range" id="lump_r" min="0" max="100000" step="1000"><input type="number" id="lump" min="0" step="500"></div></div>
-      <div class="f"><label for="years">Laufzeit <span>Jahre</span></label>
-        <div class="row"><input type="range" id="years_r" min="1" max="50" step="1"><input type="number" id="years" min="1" max="50" step="1"></div></div>
-      <div class="f"><label for="ret">Bruttorendite <span>% p. a.</span></label>
+      <div class="f"><label for="years">Laufzeit bis Rentenbeginn <span>Jahre</span></label>
+        <div class="row"><input type="range" id="years_r" min="1" max="70" step="1"><input type="number" id="years" min="1" max="80" step="1"></div></div>
+      <div class="f"><label for="ret">Bruttorendite der Fondsanlage <span>% p. a.</span></label>
         <div class="row"><input type="range" id="ret_r" min="0" max="12" step="0.1"><input type="number" id="ret" min="-5" max="20" step="0.1"></div></div>
     </fieldset>
 
     <fieldset>
-      <legend>ETF-Sparplan</legend>
-      <div class="f"><label for="ter">Laufende Kosten (TER + Depot) <span>% p. a.</span></label>
-        <div class="row"><input type="range" id="ter_r" min="0" max="1.5" step="0.05"><input type="number" id="ter" min="0" max="5" step="0.05"></div></div>
-      <div class="f"><label for="sw">Anzahl Fondswechsel <span>gleichmäßig verteilt</span></label>
-        <div class="row"><input type="range" id="sw_r" min="0" max="20" step="1"><input type="number" id="sw" min="0" max="50" step="1"></div>
-        <p class="hint" id="swYears"></p></div>
-      <div class="f"><label for="abg">Abgeltungsteuer</label>
-        <select id="abg">
-          <option value="26.375">26,375 % (inkl. Soli, ohne Kirchensteuer)</option>
-          <option value="27.819">27,819 % (mit 8 % Kirchensteuer)</option>
-          <option value="27.995">27,995 % (mit 9 % Kirchensteuer)</option>
-        </select></div>
-      <div class="f"><label for="spb">Sparerpauschbetrag je Verkauf</label>
-        <select id="spb">
-          <option value="0">nicht berücksichtigen</option>
-          <option value="1000">1.000 € (Einzelperson)</option>
-          <option value="2000">2.000 € (zusammen veranlagt)</option>
-        </select>
-        <p class="hint">Vereinfachung: voller Freibetrag in jedem Jahr mit Fondswechsel.</p></div>
+      <legend><span class="dot" style="background:var(--etf)"></span>Police A</legend>
+      <div class="f"><label for="nameA">Anbieter / Tarif</label><input type="text" id="nameA" maxlength="40"></div>
+      <div class="f"><label for="costA">Effektivkosten <span>% p. a.</span></label>
+        <div class="row"><input type="range" id="costA_r" min="0" max="3" step="0.05"><input type="number" id="costA" min="0" max="10" step="0.01"></div></div>
     </fieldset>
 
     <fieldset>
-      <legend>ETF-Police</legend>
-      <div class="f"><label for="pc">Effektivkosten <span>% p. a.</span></label>
-        <div class="row"><input type="range" id="pc_r" min="0" max="3" step="0.05"><input type="number" id="pc" min="0" max="10" step="0.05"></div>
-        <p class="hint">Reduction in Yield laut Basisinformationsblatt – Abschluss-, Verwaltungs- und Fondskosten enthalten.</p></div>
-      <label class="chk"><input type="checkbox" id="hev"><span>Halbeinkünfteverfahren (Laufzeit mind. 12 Jahre und Auszahlung ab 62)</span></label>
-      <div class="f" id="persWrap"><label for="pers">Persönlicher Steuersatz bei Auszahlung <span>%</span></label>
-        <div class="row"><input type="range" id="pers_r" min="0" max="45" step="1"><input type="number" id="pers" min="0" max="50" step="0.5"></div></div>
+      <legend><span class="dot" style="background:var(--pol)"></span>Police B</legend>
+      <div class="f"><label for="nameB">Anbieter / Tarif</label><input type="text" id="nameB" maxlength="40"></div>
+      <div class="f"><label for="costB">Effektivkosten <span>% p. a.</span></label>
+        <div class="row"><input type="range" id="costB_r" min="0" max="3" step="0.05"><input type="number" id="costB" min="0" max="10" step="0.01"></div></div>
     </fieldset>
-
     <button class="reset" type="button" id="reset">Beispielwerte wiederherstellen</button>
   </aside>
 
   <div class="panel result">
     <div class="verdict">
-      <div class="v etf"><div class="lbl">ETF-Sparplan netto</div><div class="num" id="oEtf">–</div></div>
-      <div class="v pol"><div class="lbl">ETF-Police netto</div><div class="num" id="oPol">–</div></div>
-      <div class="v diff"><div class="lbl" id="oDiffLbl">Vorteil</div><div class="num" id="oDiff">–</div><div class="sub" id="oDiffSub"></div></div>
+      <div class="v etf"><div class="lbl" id="lA"></div><div class="num" id="oA">–</div><div class="sub2" id="sA"></div></div>
+      <div class="v pol"><div class="lbl" id="lB"></div><div class="num" id="oB">–</div><div class="sub2" id="sB"></div></div>
+      <div class="v diff"><div class="lbl" id="lD">Differenz</div><div class="num" id="oD">–</div><div class="sub2" id="sD"></div></div>
     </div>
-    <div class="warn" id="warn" role="status"></div>
+    <p class="lesart" id="lesart"></p>
 
     <section class="block">
-      <h2>Ergebnis im Detail</h2>
+      <h2>Szenarien</h2>
       <div class="tw">
         <table>
-          <thead><tr><th></th><th class="etf">ETF-Sparplan</th><th class="pol">ETF-Police</th></tr></thead>
-          <tbody id="tbl"></tbody>
+          <thead><tr><th>Variante</th><th>Effektivkosten</th><th>Nettorendite</th><th>Endkapital</th><th id="diffHead">Differenz</th></tr></thead>
+          <tbody id="scen"></tbody>
         </table>
       </div>
-      <p class="foot" id="tblFoot"></p>
     </section>
 
+
     <section class="block">
-      <h2>Vermögensentwicklung</h2>
+      <h2>Kapitalentwicklung</h2>
       <div class="legend">
-        <span><i style="background:var(--etf)"></i>ETF-Depot (nach Steuern auf Fondswechsel)</span>
-        <span><i style="background:var(--pol)"></i>Police (vor Steuer bei Auszahlung)</span>
-        <span><i style="background:var(--paid)"></i>Eigene Einzahlungen</span>
+        <span><i style="background:var(--etf)"></i><span id="lgA"></span></span>
+        <span><i style="background:var(--pol)"></i><span id="lgB"></span></span>
+        <span><i style="background:var(--paid)"></i>Eingezahlt</span>
       </div>
       <div class="chartwrap" id="chartWrap">
-        <svg class="chart" id="chart" viewBox="0 0 720 320" role="img" aria-label="Vermögensentwicklung beider Varianten"></svg>
+        <svg class="chart" id="chart" viewBox="0 0 720 320" role="img" aria-label="Kapitalentwicklung beider Policen"></svg>
         <div class="tip" id="tip"></div>
       </div>
-      <p class="foot">Goldene Markierungen auf der Zeitachse zeigen die Fondswechsel im ETF-Depot.</p>
+      <div class="tw" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Nach</th><th>Eingezahlt</th><th class="etf" id="thA"></th><th class="pol" id="thB"></th><th>Differenz</th></tr></thead>
+          <tbody id="steps"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="block">
-      <h2>Einordnung</h2>
-      <div class="facts" id="facts"></div>
-    </section>
-
-    <details>
-      <summary>Jahresübersicht</summary>
-      <div class="tw">
-        <table>
-          <thead><tr><th>Jahr</th><th>Einzahlungen</th><th class="etf">ETF-Depot</th><th>Steuer im Jahr</th><th class="pol">Police</th></tr></thead>
-          <tbody id="yearTbl"></tbody>
-        </table>
+      <h2>Was der Vergleich nicht abbildet</h2>
+      <div class="facts">
+        <div class="fact"><div class="k">Gleiche Kostenbasis</div><div>Beide Quoten müssen entweder inklusive oder exklusive der laufenden Fondskosten angegeben sein.</div></div>
+        <div class="fact"><div class="k">Leistungsumfang</div><div>Zusatzbausteine wie eine Pflege-Option erhöhen die Kostenquote, bringen aber eigene Leistungen mit.</div></div>
+        <div class="fact"><div class="k">Flexibilität</div><div>Beitragspausen, Zuzahlungen, Fondsauswahl und Übertragbarkeit können stärker wirken als wenige Zehntelprozente.</div></div>
       </div>
-    </details>
+    </section>
   </div>
 </main>
 
 <div class="disclaimer">
-  <p><strong>Unverbindliche Musterrechnung.</strong> Kein Angebot, keine Anlage- oder Steuerberatung. Die unterstellte Rendite ist konstant und nicht garantiert; tatsächliche Wertentwicklungen schwanken.</p>
-  <p>Vereinfachungen: monatliche Verzinsung (Rendite ÷ 12), Einzahlung jeweils zum Monatsende, Vorabpauschale und Verlustverrechnung und Teilfreistellung nicht berücksichtigt, Ausgabeaufschläge und Spreads beim Fondswechsel nicht enthalten. Die Police wird bei einmaliger Kapitalauszahlung am Laufzeitende betrachtet; Anzahl und Zeitpunkt der Fondswechsel sind Annahmen zur Veranschaulichung.</p>
+  <p><strong>Unverbindliche Modellrechnung.</strong> Keine Anlageberatung. Maßgeblich sind ausschließlich die Angebotsunterlagen, das Basisinformationsblatt und die Versicherungsbedingungen der jeweiligen Gesellschaft.</p>
+  <p>Rechenweg: Nettorendite = Bruttorendite minus Effektivkosten, gleichmäßig über die Laufzeit; Umrechnung auf einen gleichwertigen Monatszins, Beitrag jeweils zum Monatsende. Eine konstante Rendite ist eine Rechenannahme, keine Prognose. Steuern bei Auszahlung sind nicht berücksichtigt.</p>
 </div>
 <footer class="rb-footer">Modellrechnung · Keine Anlage-, Steuer- oder Versicherungsberatung · <span data-rb="name"></span><span data-rb="contact"></span></footer>
 
 <script>
 (function(){
-  const DEFAULTS = {rate:100, lump:0, years:40, ret:8, ter:0, sw:5, abg:"26.375", spb:"0", pc:0.6, hev:true, pers:30};
-  const pairs = ["rate","lump","years","ret","ter","sw","pc","pers"];
+  const DEFAULTS = {rate:50, lump:0, years:59, ret:8, costA:0.65, costB:0.95, nameA:"Helvetia", nameB:"Alte Leipziger FR10"};
+  const pairs = ["rate","lump","years","ret","costA","costB"];
+  const texts = ["nameA","nameB"];
   const $ = id => document.getElementById(id);
-  const eur = x => (Math.round(x/10)*10).toLocaleString("de-DE",{maximumFractionDigits:0}) + " €";
-  const eurExact = x => Math.round(x).toLocaleString("de-DE") + " €";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const eur = x => Math.round(x).toLocaleString("de-DE") + " €";
+  const sgn = x => (x > 0 ? "+" : x < 0 ? "−" : "±") + Math.abs(Math.round(x)).toLocaleString("de-DE") + " €";
   const pct = (x,d=2) => x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}) + " %";
   const num = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : 0; };
 
   function setAll(p){
     pairs.forEach(k => { $(k).value = p[k]; $(k+"_r").value = p[k]; });
-    $("abg").value = p.abg; $("spb").value = p.spb; $("hev").checked = p.hev;
+    texts.forEach(k => $(k).value = p[k]);
   }
   pairs.forEach(k => {
     $(k+"_r").addEventListener("input", () => { $(k).value = $(k+"_r").value; run(); });
     $(k).addEventListener("input", () => { $(k+"_r").value = $(k).value; run(); });
   });
-  ["abg","spb","hev"].forEach(k => $(k).addEventListener("change", run));
+  texts.forEach(k => $(k).addEventListener("input", run));
   $("reset").addEventListener("click", () => { setAll(DEFAULTS); run(); });
 
-  function read(){
-    const years = Math.max(1, Math.min(50, Math.round(num("years"))));
-    return {
-      rate: Math.max(0, num("rate")), lump: Math.max(0, num("lump")), years,
-      r: num("ret")/100, ter: Math.max(0, num("ter"))/100,
-      sw: Math.max(0, Math.min(years, Math.round(num("sw")))),
-      abg: parseFloat($("abg").value)/100, spb: parseFloat($("spb").value),
-      pc: Math.max(0, num("pc"))/100, hev: $("hev").checked,
-      pers: Math.max(0, num("pers"))/100
-    };
-  }
-
-  function switchMonths(p){
-    const s = new Set(); const N = p.years*12;
-    for (let k=1; k<=p.sw; k++) s.add(Math.round(k*N/p.sw));
-    return s;
-  }
-
-  function calcEtf(p, withTax){
-    const N = p.years*12, mr = (p.r - p.ter)/12, sw = switchMonths(p);
-    let v = p.lump, basis = p.lump, runTax = 0, endTax = 0, valBeforeEnd = 0;
-    const yearly = [], yearTax = new Array(p.years+1).fill(0);
-    const realize = (month) => {
-      const g = v - basis;
-      if (g <= 0) return 0;
-      const taxable = Math.max(0, g - p.spb);
-      const t = taxable * p.abg;
-      v -= t; basis = v;
-      yearTax[Math.ceil(month/12)] += t;
-      return t;
-    };
-    for (let i=1; i<=N; i++){
-      v *= 1+mr; v += p.rate; basis += p.rate;
-      if (withTax && sw.has(i)) runTax += realize(i);
-      if (i % 12 === 0) yearly.push(v);
-    }
-    valBeforeEnd = v;
-    if (withTax && !sw.has(N)) endTax = realize(N);
-    return {gross: valBeforeEnd, net: v, runTax, endTax, yearly, yearTax, sw};
-  }
-
-  function calcPol(p, pcOverride){
-    const N = p.years*12, pc = pcOverride == null ? p.pc : pcOverride;
-    const mr = (p.r - pc)/12;
-    let v = p.lump; const yearly = [];
-    for (let i=1; i<=N; i++){ v *= 1+mr; v += p.rate; if (i%12===0) yearly.push(v); }
-    const paid = p.lump + p.rate*N, gain = v - paid;
-    let tax = 0;
-    if (gain > 0){
-      tax = p.hev ? gain*0.5*p.pers : Math.max(0, gain - p.spb)*p.abg;
-    }
-    return {gross: v, gain, tax, net: v - tax, yearly};
-  }
-
-  function breakEven(p, target){
-    let lo = 0, hi = 0.10;
-    if (calcPol(p, lo).net < target) return null;
-    if (calcPol(p, hi).net > target) return Infinity;
-    for (let i=0; i<50; i++){ const mid=(lo+hi)/2; if (calcPol(p, mid).net > target) lo = mid; else hi = mid; }
-    return lo;
+  function series(p, cost){
+    const mr = Math.pow(1 + p.ret - cost, 1/12) - 1;
+    let v = p.lump; const yearly = [p.lump];
+    for (let i=1; i<=p.years*12; i++){ v *= 1+mr; v += p.rate; if (i%12===0) yearly.push(v); }
+    return yearly;
   }
 
   function run(){
-    const p = read();
-    const paid = p.lump + p.rate*p.years*12;
-    const e = calcEtf(p, true), e0 = calcEtf(p, false), po = calcPol(p);
-    const diff = po.net - e.net;
+    const p = {
+      rate: Math.max(0, num("rate")), lump: Math.max(0, num("lump")),
+      years: Math.max(1, Math.min(80, Math.round(num("years")))),
+      ret: num("ret")/100, cA: Math.max(0, num("costA"))/100, cB: Math.max(0, num("costB"))/100
+    };
+    const nA = $("nameA").value.trim() || "Police A", nB = $("nameB").value.trim() || "Police B";
+    const paid = p.lump + p.rate*12*p.years;
+    const A = series(p, p.cA), B = series(p, p.cB);
+    const eA = A[p.years], eB = B[p.years];
+    const d = eB - eA;
+    const better = d > 0 ? nB : nA, worse = d > 0 ? nA : nB;
+    const bigger = Math.max(eA, eB);
 
-    $("oEtf").textContent = eur(e.net);
-    $("oPol").textContent = eur(po.net);
-    $("oDiffLbl").textContent = diff >= 0 ? "Vorteil ETF-Police" : "Vorteil ETF-Sparplan";
-    $("oDiff").textContent = eur(Math.abs(diff));
-    const base = Math.min(e.net, po.net);
-    $("oDiffSub").textContent = base > 0 ? "entspricht " + pct(Math.abs(diff)/base*100,1) + " mehr Nettovermögen" : "";
-
-    const swList = [...e.sw].sort((a,b)=>a-b).map(m => (m/12 % 1 === 0 ? m/12 : (m/12).toLocaleString("de-DE",{maximumFractionDigits:1})));
-    $("swYears").textContent = p.sw ? "Wechsel in Jahr " + swList.join(", ") : "Keine Fondswechsel – Versteuerung erst beim Verkauf am Ende.";
-
-    const warns = [];
-    if (p.hev && p.years < 12) warns.push("Das Halbeinkünfteverfahren setzt mindestens 12 Jahre Vertragslaufzeit voraus. Bei dieser Laufzeit wäre die Abgeltungsteuer realistischer – Häkchen entfernen.");
-    if (Math.round(num("sw")) > p.years) warns.push("Maximal ein Fondswechsel pro Jahr wird berechnet.");
-    $("warn").textContent = warns.join(" ");
-
-    const lastAtEnd = e.sw.has(p.years*12);
-    const rows = [
-      ["Eigene Einzahlungen", eur(paid), eur(paid), ""],
-      ["Wertzuwachs ohne Steuern", eur(e0.gross - paid), eur(po.gain), "sub"],
-      ["Endwert vor Steuer bei Auszahlung", eur(e.gross) + "*", eur(po.gross), ""],
-      ["Steuern während der Laufzeit (" + p.sw + " Fondswechsel)", eur(e.runTax), eur(0), ""],
-      ["Steuer bei Auszahlung", lastAtEnd ? "–" : eur(e.endTax), eur(po.tax), ""],
-      ["Steuern gesamt", eur(e.runTax + e.endTax), eur(po.tax), "sub"],
-      ["Nettovermögen nach Steuern", eur(e.net), eur(po.net), "sum"]
-    ];
-    $("tbl").innerHTML = rows.map(r => `<tr class="${r[3]}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
-    const polTaxText = p.hev
-      ? `Police: Halbeinkünfteverfahren – 50 % des Gewinns mit ${pct(p.pers*100,1)} persönlichem Steuersatz = effektiv ${pct(0.5*p.pers*100,2)} auf den Gewinn.`
-      : `Police: Abgeltungsteuer ${pct(p.abg*100,3)} auf den Gewinn.`;
-    $("tblFoot").textContent = "* ETF-Depot nach bereits gezahlten Steuern auf die Fondswechsel" + (lastAtEnd ? "; der letzte Wechsel fällt auf das Laufzeitende, daher keine zusätzliche Endbesteuerung. " : ". ") + polTaxText;
-
-    // Facts
-    const be = breakEven(p, e.net);
-    const beText = be === null ? "Police liegt selbst ohne Kosten nicht vorne"
-                 : be === Infinity ? "über 10 % p. a."
-                 : pct(be*100,2) + " p. a.";
-    const costDrag = e0.gross - calcPol(p, 0).gross; // ETF without tax vs Police w/o cost -> both minus ter differences
-    const polCostEffect = calcPol(p, 0).gross - po.gross;
-    const lostCompound = (e0.gross - e.net) - (e.runTax + e.endTax);
-    $("facts").innerHTML = [
-      ["Gleichstand bei Policenkosten von", beText],
-      ["Kostenwirkung der Police über die Laufzeit", eur(polCostEffect)],
-      ["Entgangener Zinseszins im ETF-Depot durch Steuerzahlungen", eur(Math.max(0,lostCompound))],
-      ["Nettorendite Police vor Steuern", pct((p.r - p.pc)*100,2) + " p. a."]
-    ].map(f => `<div class="fact"><div class="k">${f[0]}</div><div class="val">${f[1]}</div></div>`).join("");
-
-    // Year table
-    let html = "";
-    for (let y=1; y<=p.years; y++){
-      const isSw = [...e.sw].some(m => Math.ceil(m/12) === y);
-      html += `<tr class="${isSw?"sw":""}"><td>${y}</td><td>${eurExact(p.lump + p.rate*12*y)}</td><td>${eurExact(e.yearly[y-1])}</td><td>${e.yearTax[y] ? eurExact(e.yearTax[y]) : "–"}</td><td>${eurExact(po.yearly[y-1])}</td></tr>`;
+    $("lA").textContent = nA + " · " + pct(p.cA*100);
+    $("lB").textContent = nB + " · " + pct(p.cB*100);
+    $("oA").textContent = eur(eA); $("oB").textContent = eur(eB);
+    $("sA").textContent = pct((p.ret - p.cA)*100) + " netto";
+    $("sB").textContent = pct((p.ret - p.cB)*100) + " netto";
+    if (Math.abs(d) < 0.5){
+      $("lD").textContent = "Differenz"; $("oD").textContent = "0 €"; $("sD").textContent = "gleiches Endkapital";
+    } else {
+      $("lD").textContent = "Vorteil " + better;
+      $("oD").textContent = eur(Math.abs(d));
+      $("sD").textContent = worse + ": " + pct(Math.abs(d)/bigger*100,1) + " weniger Kapital";
     }
-    $("yearTbl").innerHTML = html;
+    ["lgA","thA"].forEach(id => $(id).textContent = nA);
+    ["lgB","thB"].forEach(id => $(id).textContent = nB);
 
-    drawChart(p, e, po);
+    const pp = Math.abs(p.cB - p.cA)*100;
+    $("lesart").textContent = Math.abs(d) < 0.5
+      ? "Bei gleichen Effektivkosten führen beide Policen zum selben Endkapital – dann entscheiden Leistungen und Flexibilität."
+      : `Lesart: ${pct(pp).replace(" %","")} Prozentpunkte Kostenunterschied kosten über ${p.years} Jahre rund ${eur(Math.round(Math.abs(d)/100)*100)} Endkapital – das entspricht dem ${(Math.abs(d)/paid).toLocaleString("de-DE",{maximumFractionDigits:1})}-fachen aller eingezahlten Beiträge (${eur(paid)}). Je länger die Laufzeit, desto stärker wirkt jeder Zehntelprozentpunkt, weil er den Zinseszins über die gesamte Zeit dämpft.`;
+
+    // Scenarios (reference = Police A)
+    const scen = [
+      ["Kostenfrei (Referenz)", 0, ""],
+      [nA, p.cA, "hl"],
+      [nB, p.cB, ""]
+    ];
+    $("diffHead").textContent = "Differenz zu " + nA;
+    $("scen").innerHTML = scen.map(s => {
+      const e = s[1] === p.cA && s[2]==="hl" ? eA : series(p, s[1])[p.years];
+      const df = e - eA, isRef = s[2]==="hl";
+      return `<tr class="${s[2]}"><td>${esc(s[0])}</td><td>${pct(s[1]*100)}</td><td>${pct((p.ret-s[1])*100)}</td><td>${eur(e)}</td><td class="${isRef?"":df<0?"neg":"pos"}">${isRef?"–":sgn(df)}</td></tr>`;
+    }).join("");
+
+    // Step table
+    const step = p.years > 30 ? 10 : p.years > 10 ? 5 : 1;
+    const ys = []; for (let y=step; y<p.years; y+=step) ys.push(y); ys.push(p.years);
+    $("steps").innerHTML = ys.map(y => {
+      const df = B[y]-A[y];
+      return `<tr${y===p.years?' class="sum"':""}><td>${y} ${y===1?"Jahr":"Jahren"}</td><td>${eur(p.lump + p.rate*12*y)}</td><td>${eur(A[y])}</td><td>${eur(B[y])}</td><td class="${Math.abs(df)<0.5?"":df<0?"neg":"pos"}">${sgn(df)}</td></tr>`;
+    }).join("");
+
+    drawChart(p, A, B, nA, nB);
   }
 
-  let chartState = null;
-  function drawChart(p, e, po){
-    const W=720, H=320, L=70, R=16, T=16, B=38;
-    const n = p.years;
-    const pts = [{y:0, etf:p.lump, pol:p.lump, paid:p.lump}];
-    for (let y=1; y<=n; y++) pts.push({y, etf:e.yearly[y-1], pol:po.yearly[y-1], paid:p.lump + p.rate*12*y});
-    const max = Math.max(1, ...pts.map(d => Math.max(d.etf, d.pol, d.paid)));
-    const niceStep = (m) => { const raw = m/5, mag = Math.pow(10, Math.floor(Math.log10(raw))); const s = [1,2,2.5,5,10].map(x=>x*mag).find(x => x >= raw); return s; };
-    const step = niceStep(max), top = Math.ceil(max/step)*step;
-    const x = y => L + (W-L-R) * (y / n);
-    const yy = v => T + (H-T-B) * (1 - v/top);
-    const css = getComputedStyle(document.documentElement);
+  function drawChart(p, A, B, nA, nB){
+    const W=720, H=320, L=70, R=16, T=16, B_=38, n=p.years;
+    const pts = A.map((a,y) => ({y, a, b:B[y], paid:p.lump + p.rate*12*y}));
+    const max = Math.max(1, ...pts.map(d => Math.max(d.a, d.b, d.paid)));
+    const raw = max/5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1,2,2.5,5,10].map(x=>x*mag).find(x => x >= raw), top = Math.ceil(max/step)*step;
+    const x = y => L + (W-L-R)*(y/n), yy = v => T + (H-T-B_)*(1 - v/top);
     let s = "";
     for (let v=0; v<=top+1e-6; v+=step){
-      s += `<line x1="${L}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)" stroke-width="1"/>`;
+      s += `<line x1="${L}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/>`;
       const lab = v >= 1000 ? (v/1000).toLocaleString("de-DE",{maximumFractionDigits:1}) + " T€" : v + " €";
       s += `<text x="${L-8}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${lab}</text>`;
     }
-    const tickEvery = n <= 12 ? 1 : n <= 25 ? 5 : 5;
-    for (let y=0; y<=n; y+=tickEvery){
-      s += `<text x="${x(y)}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="var(--muted)">${y}</text>`;
-    }
+    const te = n <= 12 ? 1 : n <= 30 ? 5 : 10;
+    for (let y=0; y<=n; y+=te) s += `<text x="${x(y)}" y="${H-B_+18}" text-anchor="middle" font-size="12" fill="var(--muted)">${y}</text>`;
     s += `<text x="${W-R}" y="${H-4}" text-anchor="end" font-size="12" fill="var(--muted)">Jahre</text>`;
-    [...e.sw].forEach(m => { const xx = L + (W-L-R)*(m/(n*12)); s += `<path d="M${xx-5},${H-B} L${xx+5},${H-B} L${xx},${H-B-8} Z" fill="var(--pol)"/>`; });
-    const line = (key, color, w, dash) => `<polyline fill="none" stroke="${color}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""} stroke-linejoin="round" points="${pts.map(d => x(d.y).toFixed(1)+","+yy(d[key]).toFixed(1)).join(" ")}"/>`;
-    s += line("paid","var(--paid)",2,"5 4");
-    s += line("pol","var(--pol)",3);
-    s += line("etf","var(--etf)",3);
-    s += `<line id="hoverLine" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
-    s += `<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/>`;
+    const line = (k,c,w,dash) => `<polyline fill="none" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""} stroke-linejoin="round" points="${pts.map(d => x(d.y).toFixed(1)+","+yy(d[k]).toFixed(1)).join(" ")}"/>`;
+    s += line("paid","var(--paid)",2,"5 4") + line("b","var(--pol)",3) + line("a","var(--etf)",3);
+    s += `<line id="hoverLine" y1="${T}" y2="${H-B_}" stroke="var(--muted)" visibility="hidden"/>`;
+    s += `<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B_}" fill="transparent" id="hit"/>`;
     const svg = $("chart"); svg.innerHTML = s;
-    chartState = {pts, x, L, R, W, n};
-    const hit = $("hit"), tip = $("tip"), hl = $("hoverLine"), wrap = $("chartWrap");
-    const move = (ev) => {
+    const hit = $("hit"), tip = $("tip"), hl = $("hoverLine");
+    const move = ev => {
       const r = svg.getBoundingClientRect();
       const px = (ev.clientX - r.left) * (W / r.width);
-      const y = Math.max(0, Math.min(n, Math.round((px - L) / (W-L-R) * n)));
+      const y = Math.max(0, Math.min(n, Math.round((px - L)/(W-L-R)*n)));
       const d = pts[y];
       hl.setAttribute("x1", x(y)); hl.setAttribute("x2", x(y)); hl.setAttribute("visibility","visible");
-      tip.innerHTML = `<b>Jahr ${y}</b><br>ETF-Depot: ${eurExact(d.etf)}<br>Police: ${eurExact(d.pol)}<br>Einzahlungen: ${eurExact(d.paid)}`;
+      tip.innerHTML = `<b>Jahr ${y}</b><br>${esc(nA)}: ${eur(d.a)}<br>${esc(nB)}: ${eur(d.b)}<br>Eingezahlt: ${eur(d.paid)}`;
       tip.style.display = "block";
-      const tx = (x(y) / W) * r.width, tw = tip.offsetWidth;
+      const tx = (x(y)/W)*r.width, tw = tip.offsetWidth;
       tip.style.left = Math.max(0, Math.min(r.width - tw, tx + 12 > r.width - tw ? tx - tw - 12 : tx + 12)) + "px";
       tip.style.top = "10px";
     };
     hit.addEventListener("mousemove", move);
     hit.addEventListener("mouseleave", () => { tip.style.display="none"; hl.setAttribute("visibility","hidden"); });
-    hit.addEventListener("touchmove", (ev) => { move(ev.touches[0]); }, {passive:true});
+    hit.addEventListener("touchmove", ev => move(ev.touches[0]), {passive:true});
   }
 
   setAll(DEFAULTS);

@@ -1251,7 +1251,7 @@
       const [cat, file, title, desc] = PUBLIC_LIBRARY[i];
       const slug = file.replace(/\.html$/, '');
       try {
-        const r = await fetch('../' + file, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const r = await fetch('../r-kk2rq0qxhw/' + file, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
         const up = await uploadHtml(file, await r.text()); if (up.error) throw up.error;
         const ex = calcs.find((c) => c.slug === slug);
         const res = ex ? await sb.from('calculators').update({ file_path: file, updated_at: new Date().toISOString() }).eq('id', ex.id)

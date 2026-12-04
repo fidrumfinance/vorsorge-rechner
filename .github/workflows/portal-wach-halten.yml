@@ -1,0 +1,19 @@
+# Hält die Supabase-Datenbank des Partnerportals wach.
+# Supabase pausiert kostenlose Projekte nach ca. 7 Tagen ohne Anfragen.
+# Der Schlüssel unten ist der öffentliche anon-Key aus partner/config.js.
+name: Partnerportal wach halten
+on:
+  schedule:
+    - cron: '17 6 */3 * *'   # alle 3 Tage
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Portal-Datenbank anfragen
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            'https://pjhsbjswyoxppdbogujj.supabase.co/rest/v1/calculators?select=id&limit=1' \
+            -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqaHNianN3eW94cHBkYm9ndWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNjMyNTksImV4cCI6MjExMDkzOTI1OX0.lxKDL5BS8If4j45fwtRCdCx6GBlxNVR6OjHzocCtiuo' -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqaHNianN3eW94cHBkYm9ndWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNjMyNTksImV4cCI6MjExMDkzOTI1OX0.lxKDL5BS8If4j45fwtRCdCx6GBlxNVR6OjHzocCtiuo')
+          echo "Antwort: $code"
+          test "$code" -lt 500
