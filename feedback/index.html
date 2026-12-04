@@ -76,7 +76,7 @@
     <div class="card">
       <h2><span class="n">1</span>Quiz</h2>
       <p class="hint">Jüngstes und ältestes Teammitglied sparen <b>gleich viel</b> pro Monat bis zur Rente. Was schätzt du: Wie groß ist am Ende der Vermögensunterschied?</p>
-      <div class="euro"><input type="number" id="quiz" inputmode="numeric" min="0" step="1000" placeholder="z. B. 150000"></div>
+      <div class="euro"><input type="text" id="quiz" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="z. B. 150.000"></div>
       <div class="prize">🎁 Unter allen, die am nächsten dran liegen, verlosen wir einen <b>50&nbsp;€ Amazon-Gutschein</b>. Der Gewinner wird von uns kontaktiert – gib dafür unten deinen Namen und deine Handynummer an.</div>
     </div>
 
@@ -140,6 +140,13 @@
   var params = new URLSearchParams(location.search);
   var veranstaltung = (params.get('e') || 'allgemein').toLowerCase().replace(/[^a-z0-9\-]/g,'').slice(0,60) || 'allgemein';
 
+  var quiz = document.getElementById('quiz');
+  var quizZahl = function(){ var d = quiz.value.replace(/\D/g,''); return d === '' ? null : Math.min(Number(d), 99999999); };
+  quiz.addEventListener('input', function(){
+    var n = quizZahl();
+    quiz.value = n === null ? '' : n.toLocaleString('de-DE');
+  });
+
   var box = document.getElementById('themen');
   THEMEN.forEach(function(t){
     var l = document.createElement('label'); l.className = 'chip';
@@ -157,7 +164,6 @@
     if (document.getElementById('website').value) { done(); return; }
     var bew = form.querySelector('input[name=bewertung]:checked');
     var themen = Array.prototype.map.call(form.querySelectorAll('input[name=thema]:checked'), function(x){return x.value;});
-    var q = document.getElementById('quiz').value.trim();
     var val = function(id){ var v = document.getElementById(id).value.trim(); return v || null; };
     var row = {
       veranstaltung: veranstaltung,
@@ -165,7 +171,7 @@
       themen: themen,
       sonstiges: themen.indexOf('Sonstiges') > -1 ? val('sonstiges') : null,
       feedback: val('feedback'),
-      quiz_schaetzung: q === '' ? null : Math.max(0, Math.round(Number(q))),
+      quiz_schaetzung: quizZahl(),
       name: val('name'),
       telefon: val('telefon')
     };
