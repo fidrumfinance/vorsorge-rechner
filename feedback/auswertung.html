@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feedback-Auswertung – Fidrum Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root{--navy:#1a2e4a;--navy2:#22395a;--navy3:#2c4870;--gold:#F5A623;--ivory:#f6f1e7;--muted:#a9b6c8;--line:rgba(255,255,255,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);color:var(--ivory);font-family:Lato,system-ui,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-family:"Cormorant Garamond",serif;font-size:32px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+  input,select{padding:11px 12px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:16px}
+  button{padding:11px 16px;border:0;border-radius:10px;background:var(--gold);color:var(--navy);font:700 15px Lato,sans-serif;cursor:pointer}
+  button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi{background:var(--navy3);border-radius:12px;padding:14px}
+  .kpi b{display:block;font-size:26px;color:var(--gold)}
+  .kpi span{color:var(--muted);font-size:13px}
+  .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+  .bar .l{width:140px;flex:none}
+  .bar .t{flex:1;height:10px;background:var(--navy3);border-radius:6px;overflow:hidden}
+  .bar .t i{display:block;height:100%;background:var(--gold)}
+  .bar .v{width:34px;text-align:right;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .tw{overflow-x:auto}
+  .lead{color:var(--gold);font-weight:700}
+  .muted{color:var(--muted)}
+  #msg{color:var(--muted);margin-top:10px}
+  h2{font-family:"Cormorant Garamond",serif;font-size:22px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Feedback-Auswertung</h1>
+  <p class="sub">Nur für Admins des Partner-Portals sichtbar.</p>
+
+  <div id="login" class="card" style="display:none">
+    <h2>Anmelden</h2>
+    <div class="row">
+      <input type="email" id="email" placeholder="info@fidrumfinance.com" style="flex:1;min-width:220px">
+      <button id="sendLink">Login-Link schicken</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <label class="muted" for="ev">Veranstaltung</label>
+        <select id="ev"></select>
+      </div>
+      <div class="row">
+        <button class="ghost" id="csv">CSV herunterladen</button>
+        <button class="ghost" id="reload">Aktualisieren</button>
+      </div>
+    </div>
+    <div class="card kpis" id="kpis"></div>
+    <div class="card"><h2>Themen-Interesse</h2><div id="themen"></div></div>
+    <div class="card"><h2>Rückruf gewünscht</h2><div class="tw"><table id="leads"></table></div></div>
+    <div class="card"><h2>Alle Antworten</h2><div class="tw"><table id="all"></table></div></div>
+  </div>
+</div>
+<script>
+(async function(){
+  var sb = supabase.createClient("https://pjhsbjswyoxppdbogujj.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqaHNianN3eW94cHBkYm9ndWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNjMyNTksImV4cCI6MjExMDkzOTI1OX0.lxKDL5BS8If4j45fwtRCdCx6GBlxNVR6OjHzocCtiuo");
+  var rows = [];
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var eur = function(n){ return n == null ? '–' : Number(n).toLocaleString('de-DE') + ' €'; };
+  var dt = function(s){ return new Date(s).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); };
+
+  var sess = (await sb.auth.getSession()).data.session;
+  if (!sess) { $('login').style.display = 'block'; }
+  else { $('app').style.display = 'block'; load(); }
+
+  $('sendLink').onclick = async function(){
+    var em = $('email').value.trim().toLowerCase();
+    if (!em) return;
+    $('msg').textContent = 'Sende …';
+    var r = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: location.href.split('#')[0] } });
+    $('msg').textContent = r.error ? ('Fehler: ' + r.error.message) : 'Link ist unterwegs – bitte im Postfach öffnen.';
+  };
+  $('reload').onclick = load;
+  $('ev').onchange = render;
+  $('csv').onclick = function(){
+    var list = filtered();
+    var head = ['Datum','Veranstaltung','Bewertung','Themen','Sonstiges','Feedback','Quiz-Schätzung','Name','Telefon'];
+    var q = function(v){ v = v == null ? '' : String(v); return '"' + v.replace(/"/g,'""') + '"'; };
+    var lines = [head.map(q).join(';')].concat(list.map(function(r){
+      return [dt(r.created_at), r.veranstaltung, r.bewertung, (r.themen||[]).join(', '), r.sonstiges, r.feedback, r.quiz_schaetzung, r.name, r.telefon].map(q).join(';');
+    }));
+    var blob = new Blob(['﻿' + lines.join('\n')], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'feedback-' + ($('ev').value || 'alle') + '.csv'; a.click();
+  };
+
+  async function load(){
+    var r = await sb.from('feedback_antworten').select('*').order('created_at', {ascending:false}).limit(2000);
+    if (r.error) { $('kpis').innerHTML = '<span class="muted">Keine Berechtigung oder Fehler: ' + esc(r.error.message) + '</span>'; return; }
+    rows = r.data || [];
+    var evs = Array.from(new Set(rows.map(function(x){ return x.veranstaltung; })));
+    var cur = $('ev').value;
+    $('ev').innerHTML = '<option value="">Alle</option>' + evs.map(function(e){ return '<option value="' + esc(e) + '">' + esc(e) + '</option>'; }).join('');
+    if (evs.indexOf(cur) > -1) $('ev').value = cur;
+    render();
+  }
+  function filtered(){ var e = $('ev').value; return e ? rows.filter(function(r){ return r.veranstaltung === e; }) : rows; }
+  function render(){
+    var list = filtered();
+    var bw = list.filter(function(r){ return r.bewertung; });
+    var avg = bw.length ? (bw.reduce(function(s,r){ return s + r.bewertung; },0) / bw.length).toFixed(1).replace('.',',') : '–';
+    var qz = list.map(function(r){ return r.quiz_schaetzung; }).filter(function(v){ return v != null; }).map(Number).sort(function(a,b){return a-b;});
+    var med = qz.length ? qz[Math.floor(qz.length/2)] : null;
+    var leads = list.filter(function(r){ return r.name || r.telefon; });
+    $('kpis').innerHTML =
+      '<div class="kpi"><b>' + list.length + '</b><span>Antworten</span></div>' +
+      '<div class="kpi"><b>' + avg + '</b><span>Ø Bewertung (1–5)</span></div>' +
+      '<div class="kpi"><b>' + leads.length + '</b><span>Rückruf-Wünsche</span></div>' +
+      '<div class="kpi"><b>' + (med == null ? '–' : eur(med)) + '</b><span>Quiz-Schätzung (Median)</span></div>';
+    var cnt = {};
+    list.forEach(function(r){ (r.themen||[]).forEach(function(t){ cnt[t] = (cnt[t]||0) + 1; }); });
+    var ts = Object.keys(cnt).sort(function(a,b){ return cnt[b]-cnt[a]; });
+    var max = ts.length ? cnt[ts[0]] : 1;
+    $('themen').innerHTML = ts.length ? ts.map(function(t){
+      return '<div class="bar"><span class="l">' + esc(t) + '</span><span class="t"><i style="width:' + (cnt[t]/max*100) + '%"></i></span><span class="v">' + cnt[t] + '</span></div>';
+    }).join('') : '<span class="muted">Noch keine Angaben.</span>';
+    $('leads').innerHTML = leads.length ? '<tr><th>Name</th><th>Telefon</th><th>Themen</th><th>Bew.</th><th>Datum</th></tr>' + leads.map(function(r){
+      var tel = r.telefon ? '<a class="lead" href="tel:' + esc(r.telefon.replace(/[^+0-9]/g,'')) + '">' + esc(r.telefon) + '</a>' : '–';
+      return '<tr><td>' + esc(r.name || '–') + '</td><td>' + tel + '</td><td>' + esc((r.themen||[]).join(', ')) + (r.sonstiges ? ' (' + esc(r.sonstiges) + ')' : '') + '</td><td>' + esc(r.bewertung || '–') + '</td><td class="muted">' + dt(r.created_at) + '</td></tr>';
+    }).join('') : '<tr><td class="muted">Noch keine.</td></tr>';
+    $('all').innerHTML = list.length ? '<tr><th>Datum</th><th>Veranst.</th><th>Bew.</th><th>Themen</th><th>Feedback</th><th>Quiz</th><th>Name</th></tr>' + list.map(function(r){
+      return '<tr><td class="muted">' + dt(r.created_at) + '</td><td>' + esc(r.veranstaltung) + '</td><td>' + esc(r.bewertung || '–') + '</td><td>' + esc((r.themen||[]).join(', ')) + (r.sonstiges ? ' (' + esc(r.sonstiges) + ')' : '') + '</td><td>' + esc(r.feedback || '') + '</td><td>' + eur(r.quiz_schaetzung) + '</td><td>' + esc(r.name || '') + '</td></tr>';
+    }).join('') : '<tr><td class="muted">Noch keine Antworten.</td></tr>';
+  }
+})();
+</script>
+</body>
+</html>
