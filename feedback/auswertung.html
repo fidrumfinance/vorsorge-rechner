@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
-  :root{--navy:#1a2e4a;--navy2:#22395a;--navy3:#2c4870;--gold:#F5A623;--ivory:#f6f1e7;--muted:#a9b6c8;--line:rgba(255,255,255,.12)}
+  :root{--navy:#0A1426;--navy2:#0F1D36;--navy3:#182a4a;--gold:#C9A45C;--ivory:#EFE7D6;--muted:#A7B0C0;--line:rgba(201,164,92,.18)}
   *{box-sizing:border-box}
   body{margin:0;background:var(--navy);color:var(--ivory);font-family:Lato,system-ui,sans-serif}
   .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
@@ -108,7 +108,7 @@
     var n = qr.getModuleCount(), m = 2, cell = Math.floor(size / (n + 2*m)), dim = cell * (n + 2*m);
     canvas.width = dim; canvas.height = dim;
     var c = canvas.getContext('2d');
-    c.fillStyle = '#fff'; c.fillRect(0,0,dim,dim); c.fillStyle = '#1a2e4a';
+    c.fillStyle = '#fff'; c.fillRect(0,0,dim,dim); c.fillStyle = '#0A1426';
     for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (qr.isDark(r,k)) c.fillRect((k+m)*cell, (r+m)*cell, cell, cell);
     var ls = Math.round(dim * 0.2), pad = Math.round(dim * 0.012), cx = dim/2;
     c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cx, ls/2 + pad, 0, 2*Math.PI); c.fill();
