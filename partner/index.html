@@ -846,7 +846,7 @@
     currentCalc = d; viewFrom = SECTIONS[secOf(d)].hash; $('bNewTab').hidden = !canDl(d); show('vView'); $('viewTitle').textContent = d.title; flash('viewMsg', '');
     $('frame').srcdoc = '<p style="font-family:sans-serif;color:#5a6a7e;padding:24px">Präsentation wird geladen …</p>';
     try {
-      const html = injectBrand(await (await fetchDoc(d)).text(), rbFromRow(myBrand, profile.role === 'admin'));
+      const html = presExtra(injectBrand(await (await fetchDoc(d)).text(), rbFromRow(myBrand, profile.role === 'admin')), await myVereine());
       if (currentCalc !== d) return;
       $('frame').srcdoc = html;
       if (blobUrl) URL.revokeObjectURL(blobUrl);
@@ -938,7 +938,7 @@
     if (!canDl(d)) return;
     try {
       let blob = await fetchDoc(d);
-      if (isPres(d)) blob = new Blob([injectBrand(await blob.text(), rbFromRow(myBrand, profile.role === 'admin'))], { type: 'text/html' });
+      if (isPres(d)) blob = new Blob([presExtra(injectBrand(await blob.text(), rbFromRow(myBrand, profile.role === 'admin')), await myVereine())], { type: 'text/html' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = d.file_name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -1062,6 +1062,15 @@
     if (!row) return isAdmin ? null : NEUTRAL;
     return { name: row.name || '', short: row.short || '', claim: row.claim || '', logo: row.logo || '',
       primary: row.primary_color || '', accent: row.accent_color || '', contact: row.contact || '', booking: row.booking || '' };
+  }
+  // Präsentationen bekommen die eigenen Feedback-Vereine (Auswahl auf der Begrüßungsfolie, QR-Code am Ende)
+  async function myVereine() {
+    const r = await sb.from('feedback_vereine').select('slug, name').eq('owner_email', (me.email || '').toLowerCase()).order('created_at');
+    return r.error ? [] : (r.data || []);
+  }
+  function presExtra(html, vereine) {
+    const tag = '<script>window.FEEDBACK_VEREINE=' + JSON.stringify(vereine || []).replace(/</g, '\\u003c') + ';<\/script>';
+    return html.indexOf('<!--RB-STANDARD-->') >= 0 ? html.replace('<!--RB-STANDARD-->', tag + '<!--RB-STANDARD-->') : tag + html;
   }
   function injectBrand(html, rb) {
     if (!rb) return html;
