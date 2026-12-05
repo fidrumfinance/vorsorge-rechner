@@ -7,6 +7,7 @@
 <title>Rechner-Bibliothek für Partner</title>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@300;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -199,6 +200,19 @@
     .tabs { overflow-x: auto; }
     .tab { padding: 10px 12px; white-space: nowrap; }
   }
+  /* Feedback */
+  .fb-v { display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .fb-v:last-child { border-bottom: 0; }
+  .fb-v canvas { width: 84px; height: 84px; flex: none; border: 1px solid var(--border); border-radius: var(--rs); background: #fff; }
+  .fb-v .info { flex: 1; min-width: 210px; }
+  .fb-v .info b { font-family: var(--ff-head); font-size: 15px; color: var(--navy); }
+  .fb-v .info code { display: block; font-size: 12px; color: var(--muted); word-break: break-all; margin-top: 3px; }
+  .fb-bar { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 13.5px; }
+  .fb-bar .l { width: 190px; flex: none; }
+  .fb-bar .t { flex: 1; height: 10px; background: var(--beige); }
+  .fb-bar .t i { display: block; height: 100%; background: var(--gold); }
+  .fb-bar .n { width: 30px; text-align: right; color: var(--muted); }
+  @media (max-width: 560px) { .fb-bar .l { width: 120px; } }
 </style>
 </head>
 <body>
@@ -219,6 +233,7 @@
     <button id="navScript">Skripte</button>
     <button id="navVideo">Videos</button>
     <button id="navDocs">Unterlagen</button>
+    <button id="navFb">Feedback</button>
     <button id="navBrand">Mein Branding</button>
     <button id="navAdmin" hidden>Admin</button>
     <button id="navOut">Abmelden</button>
@@ -358,6 +373,33 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- Feedback -->
+  <section id="vFb" hidden>
+    <h1>Feedback</h1>
+    <p class="lead">Dein eigener Feedback-Link für Vereine und Veranstaltungen: Link oder QR-Code teilen, Antworten und Kontakte hier auswerten.</p>
+    <div id="fbMsg"></div>
+    <div class="card">
+      <span class="label">Neuen Link anlegen</span>
+      <div class="row">
+        <input class="input" id="fbNeu" maxlength="120" placeholder="Name des Vereins oder der Veranstaltung, z. B. SV Dalum Darts" style="flex:1;min-width:220px">
+        <button class="btn gold" id="fbNeuBtn">Link anlegen</button>
+      </div>
+      <p class="small" id="fbBrandHint" style="margin-top:10px"></p>
+    </div>
+    <div class="card">
+      <span class="label">Meine Links</span>
+      <div id="fbList"></div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin:26px 0 14px">
+      <div class="row"><label class="small" for="fbSel" style="font-weight:700">Auswertung für</label><select class="input" id="fbSel" style="width:auto;min-width:220px"></select></div>
+      <div class="row"><button class="btn ghost sm" id="fbCsv">CSV herunterladen</button><button class="btn ghost sm" id="fbReload">Aktualisieren</button></div>
+    </div>
+    <div class="kpis" id="fbKpis"></div>
+    <div class="card"><span class="label">Themen-Interesse</span><div id="fbThemen"></div></div>
+    <div class="card"><span class="label">Kontaktdaten angegeben</span><div class="tbl-wrap"><table id="fbLeads"></table></div></div>
+    <div class="card"><span class="label">Alle Antworten</span><div class="tbl-wrap"><table id="fbAll"></table></div></div>
   </section>
 
   <!-- Admin -->
@@ -548,7 +590,7 @@
   document.title = (C.PORTAL_TITLE || 'Rechner-Bibliothek') + ' – ' + (C.BRAND_NAME || '');
   document.querySelectorAll('#contactLink, .contact').forEach((a) => { a.textContent = C.CONTACT_EMAIL || ''; a.href = 'mailto:' + (C.CONTACT_EMAIL || ''); });
 
-  const views = ['vSetup', 'vLoading', 'vLogin', 'vBlocked', 'vLib', 'vView', 'vDocs', 'vDoc', 'vBrand', 'vAdmin'];
+  const views = ['vSetup', 'vLoading', 'vLogin', 'vBlocked', 'vLib', 'vView', 'vDocs', 'vDoc', 'vBrand', 'vFb', 'vAdmin'];
   function show(id) { views.forEach((v) => { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
   function flash(el, text, kind) { $(el).innerHTML = text ? '<div class="msg ' + (kind || 'info') + '">' + esc(text) + '</div>' : ''; }
 
@@ -605,10 +647,11 @@
   sb.auth.onAuthStateChange((_evt, session) => { setTimeout(() => onSession(session), 0); });
 
   // ---------- Navigation ----------
-  function setNav(which) { $('navLib').classList.toggle('on', which === 'lib'); SEC_KEYS.forEach((k) => $(SECTIONS[k].nav).classList.toggle('on', which === k)); $('navBrand').classList.toggle('on', which === 'brand'); $('navAdmin').classList.toggle('on', which === 'admin'); }
+  function setNav(which) { $('navLib').classList.toggle('on', which === 'lib'); SEC_KEYS.forEach((k) => $(SECTIONS[k].nav).classList.toggle('on', which === k)); $('navBrand').classList.toggle('on', which === 'brand'); $('navFb').classList.toggle('on', which === 'fb'); $('navAdmin').classList.toggle('on', which === 'admin'); }
   $('navLib').addEventListener('click', () => { location.hash = ''; });
   SEC_KEYS.forEach((k) => $(SECTIONS[k].nav).addEventListener('click', () => { location.hash = SECTIONS[k].hash; }));
   $('navBrand').addEventListener('click', () => { location.hash = '#branding'; });
+  $('navFb').addEventListener('click', () => { location.hash = '#feedback'; });
   $('navAdmin').addEventListener('click', () => { location.hash = '#admin'; });
   window.addEventListener('hashchange', route);
   function route() {
@@ -621,6 +664,7 @@
     if (sk) { if (docSec !== sk) $('dq').value = ''; docSec = sk; setNav(sk); closeViewer(); renderDocs(); show('vDocs'); return; }
     const um = h.match(/^#u\/(.+)$/);
     if (um) { const d = docs.find((x) => x.id === um[1]); if (d) { docSec = secOf(d); setNav(docSec); if (isVideo(d)) openVideo(d); else if (isPres(d)) openPres(d); else openDoc(d); return; } }
+    if (h === '#feedback') { setNav('fb'); show('vFb'); loadFb(); return; }
     if (h === '#admin' && profile.role === 'admin') { setNav('admin'); show('vAdmin'); loadAdmin(); return; }
     const bm = h.match(/^#branding(?:\/(.+))?$/);
     if (bm) { setNav('brand'); show('vBrand'); openBrandEditor(bm[1] && profile.role === 'admin' ? decodeURIComponent(bm[1]) : me.email); return; }
@@ -628,6 +672,113 @@
     if (m) { const c = calcs.find((x) => x.slug === decodeURIComponent(m[1])); if (c) { setNav('lib'); openCalc(c); return; } }
     setNav('lib'); closeViewer(); renderLib(); show('vLib');
   }
+
+  // ---------- Feedback-Links ----------
+  const FB_URL = 'https://fidrumfinance.github.io/vorsorge-rechner/feedback/';
+  const FB_EMBLEM = document.querySelector('.emblem') ? document.querySelector('.emblem').src : '';
+  let fbV = [], fbA = [];
+  const fbLink = (slug) => FB_URL + '?e=' + encodeURIComponent(slug);
+  const fbDt = (d) => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const fbName = (slug) => { const v = fbV.find((x) => x.slug === slug); return v ? v.name : slug; };
+  function fbLogo() {
+    const l = myBrand && myBrand.logo;
+    return l && /^data:image\/|^https:\/\//.test(l) ? l : (profile.role === 'admin' || !myBrand ? FB_EMBLEM : '');
+  }
+  function fbQR(canvas, text, size) {
+    const qr = qrcode(0, 'H'); qr.addData(text); qr.make();
+    const n = qr.getModuleCount(), m = 2, cell = Math.max(1, Math.floor(size / (n + 2 * m))), dim = cell * (n + 2 * m);
+    canvas.width = dim; canvas.height = dim;
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, dim, dim); c.fillStyle = '#0f2341';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) c.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
+    const src = fbLogo(); if (!src) return Promise.resolve();
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => {
+        const ls = Math.round(dim * 0.2), pad = Math.round(dim * 0.015), cx = dim / 2;
+        c.fillStyle = '#fff'; c.fillRect(cx - ls / 2 - pad, cx - ls / 2 - pad, ls + 2 * pad, ls + 2 * pad);
+        const sc = Math.min(ls / img.width, ls / img.height), w = img.width * sc, h = img.height * sc;
+        c.drawImage(img, cx - w / 2, cx - h / 2, w, h); res();
+      };
+      img.onerror = () => res(); img.src = src;
+    });
+  }
+  async function loadFb() {
+    flash('fbMsg', '');
+    $('fbBrandHint').textContent = myBrand && myBrand.name
+      ? 'Das Formular erscheint mit deinem Branding („' + myBrand.name + '“). Ändern kannst du es unter „Mein Branding“.'
+      : 'Tipp: Hinterlege unter „Mein Branding“ Name und Logo, dann erscheint das Formular mit deinem Auftritt statt mit Fidrum Finance.';
+    const [v, a] = await Promise.all([
+      sb.from('feedback_vereine').select('*').order('created_at', { ascending: false }),
+      sb.from('feedback_antworten').select('*').order('created_at', { ascending: false }).limit(5000)
+    ]);
+    if (v.error || a.error) { flash('fbMsg', 'Feedback konnte nicht geladen werden: ' + (v.error || a.error).message, 'err'); return; }
+    fbV = v.data || []; fbA = a.data || [];
+    const isAdmin = profile.role === 'admin';
+    const list = $('fbList'); list.innerHTML = '';
+    if (!fbV.length) list.innerHTML = '<div class="empty">Noch kein Link angelegt. Leg oben deinen ersten Verein an.</div>';
+    fbV.forEach((x) => {
+      const d = document.createElement('div'); d.className = 'fb-v';
+      const cv = document.createElement('canvas'); fbQR(cv, fbLink(x.slug), 300);
+      const cnt = fbA.filter((r) => r.veranstaltung === x.slug).length;
+      const owner = isAdmin && x.owner_email && x.owner_email !== (me.email || '').toLowerCase() ? '<div class="small">Berater: ' + esc(x.owner_email) + '</div>' : '';
+      const info = document.createElement('div'); info.className = 'info';
+      info.innerHTML = '<b>' + esc(x.name) + '</b><code>' + esc(fbLink(x.slug)) + '</code><div class="small">' + cnt + (cnt === 1 ? ' Antwort' : ' Antworten') + '</div>' + owner;
+      const acts = document.createElement('div'); acts.className = 'actions';
+      const mk = (t, cls, fn) => { const b = document.createElement('button'); b.className = 'btn sm ' + cls; b.textContent = t; b.onclick = fn; acts.appendChild(b); return b; };
+      mk('Auswerten', 'ghost', () => { $('fbSel').value = x.slug; fbRender(); $('fbKpis').scrollIntoView({ behavior: 'smooth' }); });
+      const bc = mk('Link kopieren', 'ghost', () => navigator.clipboard.writeText(fbLink(x.slug)).then(() => { bc.textContent = 'Kopiert ✓'; setTimeout(() => { bc.textContent = 'Link kopieren'; }, 1500); }));
+      mk('QR-Code laden', 'ghost', async () => {
+        const big = document.createElement('canvas'); await fbQR(big, fbLink(x.slug), 1200);
+        const l = document.createElement('a'); l.href = big.toDataURL('image/png'); l.download = 'QR Feedback ' + x.name.replace(/[^\wäöüÄÖÜß .-]/g, '') + '.png'; l.click();
+      });
+      mk('Entfernen', 'danger', async () => {
+        if (!confirm('„' + x.name + '“ entfernen? Der Link funktioniert danach nur noch ohne Vereinsnamen und dein Branding. Bisherige Antworten bleiben in deiner Auswertung.')) return;
+        const r = await sb.from('feedback_vereine').delete().eq('slug', x.slug);
+        if (r.error) flash('fbMsg', 'Entfernen fehlgeschlagen: ' + r.error.message, 'err'); else loadFb();
+      });
+      d.append(cv, info, acts); list.appendChild(d);
+    });
+    const sel = $('fbSel'), cur = sel.value;
+    const slugs = fbV.map((x) => x.slug); fbA.forEach((r) => { if (slugs.indexOf(r.veranstaltung) < 0) slugs.push(r.veranstaltung); });
+    sel.innerHTML = '<option value="">Alle meine Links</option>' + slugs.map((s) => '<option value="' + esc(s) + '">' + esc(fbName(s)) + '</option>').join('');
+    if (slugs.indexOf(cur) > -1) sel.value = cur;
+    fbRender();
+  }
+  const fbFiltered = () => { const e = $('fbSel').value; return e ? fbA.filter((r) => r.veranstaltung === e) : fbA; };
+  function fbRender() {
+    const L = fbFiltered();
+    const bew = L.filter((r) => r.bewertung), avg = bew.length ? (bew.reduce((s, r) => s + r.bewertung, 0) / bew.length) : null;
+    const leads = L.filter((r) => r.name || r.telefon);
+    $('fbKpis').innerHTML = [['Antworten', L.length], ['Ø Bewertung', avg ? avg.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' / 5' : '–'], ['Mit Kontaktdaten', leads.length], ['Mit Freitext', L.filter((r) => r.feedback).length]]
+      .map((k, i) => '<div class="kpi' + (i === 2 ? ' gold' : '') + '"><div class="v">' + esc(k[1]) + '</div><div class="k">' + k[0] + '</div></div>').join('');
+    const cnt = {}; L.forEach((r) => (r.themen || []).forEach((t) => { cnt[t] = (cnt[t] || 0) + 1; }));
+    const th = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), max = th.length ? cnt[th[0]] : 1;
+    $('fbThemen').innerHTML = th.length ? th.map((t) => '<div class="fb-bar"><span class="l">' + esc(t) + '</span><span class="t"><i style="width:' + Math.round(cnt[t] / max * 100) + '%"></i></span><span class="n">' + cnt[t] + '</span></div>').join('') : '<div class="small">Noch keine Angaben.</div>';
+    const eur = (n) => n == null ? '–' : Number(n).toLocaleString('de-DE') + ' €';
+    $('fbLeads').innerHTML = leads.length ? '<tr><th>Name</th><th>Handy</th><th>Verein</th><th>Themen</th><th class="num">Quiz</th><th>Datum</th></tr>' + leads.map((r) =>
+      '<tr><td>' + esc(r.name || '–') + '</td><td>' + (r.telefon ? '<a href="tel:' + esc(r.telefon.replace(/[^+0-9]/g, '')) + '">' + esc(r.telefon) + '</a>' : '–') + '</td><td>' + esc(fbName(r.veranstaltung)) + '</td><td>' + esc((r.themen || []).join(', ')) + '</td><td class="num">' + eur(r.quiz_schaetzung) + '</td><td>' + fbDt(r.created_at) + '</td></tr>').join('') : '<tr><td class="small" style="font-weight:400">Noch keine Kontaktdaten.</td></tr>';
+    $('fbAll').innerHTML = L.length ? '<tr><th>Datum</th><th>Verein</th><th class="num">Bewertung</th><th>Themen</th><th>Feedback</th><th class="num">Quiz</th><th>Name</th></tr>' + L.map((r) =>
+      '<tr><td>' + fbDt(r.created_at) + '</td><td>' + esc(fbName(r.veranstaltung)) + '</td><td class="num">' + (r.bewertung || '–') + '</td><td>' + esc((r.themen || []).concat(r.sonstiges ? ['„' + r.sonstiges + '“'] : []).join(', ')) + '</td><td>' + esc(r.feedback || '') + '</td><td class="num">' + eur(r.quiz_schaetzung) + '</td><td>' + esc(r.name || '') + '</td></tr>').join('') : '<tr><td class="small" style="font-weight:400">Noch keine Antworten.</td></tr>';
+  }
+  $('fbSel').addEventListener('change', fbRender);
+  $('fbReload').addEventListener('click', loadFb);
+  $('fbNeuBtn').addEventListener('click', async () => {
+    const n = $('fbNeu').value.trim(); if (!n) return;
+    $('fbNeuBtn').disabled = true;
+    const r = await sb.rpc('feedback_verein_anlegen', { p_name: n });
+    $('fbNeuBtn').disabled = false;
+    if (r.error) { flash('fbMsg', 'Anlegen fehlgeschlagen: ' + r.error.message, 'err'); return; }
+    $('fbNeu').value = ''; await loadFb(); flash('fbMsg', '„' + n + '“ ist angelegt. Dein Link: ' + fbLink(r.data), 'ok');
+  });
+  $('fbNeu').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('fbNeuBtn').click(); });
+  $('fbCsv').addEventListener('click', () => {
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [['Datum', 'Verein', 'Bewertung', 'Themen', 'Sonstiges', 'Feedback', 'Quiz-Schätzung', 'Name', 'Telefon'].map(q).join(';')]
+      .concat(fbFiltered().map((r) => [fbDt(r.created_at), fbName(r.veranstaltung), r.bewertung, (r.themen || []).join(', '), r.sonstiges, r.feedback, r.quiz_schaetzung, r.name, r.telefon].map(q).join(';')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'feedback-' + ($('fbSel').value || 'alle') + '.csv'; a.click();
+  });
 
   // ---------- Bibliothek ----------
   async function loadCalcs() {
