@@ -361,6 +361,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .honest { padding: 11px 14px; margin-bottom: 5mm; }
   .cta { margin-top: 5mm; padding: 12px 16px; }
   .disc { padding: 4mm 14mm 7mm; }
+  /* Gegenüberstellung */
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 6mm 0 5mm; }
+  .vscard { border: 1px solid #dde3ea; border-radius: 10px; padding: 13px 14px; }
+  .vscard.win { border: 2px solid var(--rb-primary); }
+  .vshd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .vshd h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--rb-primary); letter-spacing: .03em; }
+  .vshd .tagline { font-size: 10.5px; color: #9aa6b4; }
+  .vscard .calc td { padding: 6px 0; }
+  .vscard .calc td:first-child { padding-left: 0; }
+  .vsfeat { margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid #e6eaef; }
+  .vsfeat li { list-style: none; font-size: 10.5px; line-height: 1.45; color: #5a6a7e; margin-bottom: 5px; padding-left: 13px; position: relative; }
+  .vsfeat { padding-left: 0; }
+  .vsfeat li::before { content: '✓'; position: absolute; left: 0; color: var(--rb-accent); font-weight: 800; }
+  .vsfeat li.no::before { content: '–'; color: #b6c0cc; }
+  .quota { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 10.5px; color: #5a6a7e; }
+  .quota .track { display: block; flex: 1; height: 7px; background: #e4e9ef; border-radius: 4px; overflow: hidden; }
+  .quota .fill { display: block; height: 100%; background: var(--rb-accent); border-radius: 4px; }
+  .punch { background: var(--rb-primary); color: #fff; border-radius: 10px; padding: 12px 16px; display: flex;
+           align-items: center; gap: 14px; margin-bottom: 5mm; }
+  .punch .big { font-size: 27px; font-weight: 800; color: var(--rb-accent); line-height: 1; white-space: nowrap; }
+  .punch p { margin: 0; font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,.82); }
 </style>
 
 </head>
@@ -465,78 +486,87 @@ button, input, select, textarea { font: inherit; color: inherit; }
   </div>
 
   <div class="h2page">
-    <h1>So k&ouml;nnte Ihre PKV aussehen</h1>
-    <p>Vier Beispiel-Tarife, jeweils mit dem, was nach dem Arbeitgeberzuschuss bei Ihnen bleibt.
-       Beispiel: Angestellter, 38 Jahre, ohne Vorerkrankungen, inkl. Pflegepflichtversicherung.</p>
+    <h1>G&uuml;nstig ist nicht gleich g&uuml;nstig</h1>
+    <p>Derselbe Angestellte, zwei Tarife. Der teurere kostet 340 &euro; mehr Beitrag &ndash; nach Arbeitgeberzuschuss,
+       Steuer und Beitragsr&uuml;ckerstattung bleiben davon 32 &euro; &uuml;brig. Beispiel: 38 Jahre, 42 % Grenzsteuersatz,
+       inkl. Pflegepflichtversicherung.</p>
   </div>
 
   <div class="body" style="padding-top:0">
-    <div class="tariffs">
-      <div class="tf">
-        <h3>STARTER</h3>
-        <div class="ab">Beitrag ca. 410 &euro; &middot; Ihr Anteil</div><div class="pr">205 &euro;</div><div class="pm">pro Monat</div>
-        <ul><li>Solider Grundschutz</li><li>Mehrbettzimmer</li><li>Sp&auml;ter aufstocken ohne neue Gesundheitspr&uuml;fung</li></ul>
-        <div class="save">Arbeitgeber zahlt <b>205 &euro;</b> im Monat</div>
+    <div class="vs">
+      <div class="vscard">
+        <div class="vshd"><h3>SPARTARIF</h3><span class="tagline">420 &euro; Beitrag</span></div>
+        <table class="calc">
+          <tr><td>Monatsbeitrag</td><td>420 &euro;</td></tr>
+          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 210 &euro;</td></tr>
+          <tr><td>Steuerersparnis</td><td>&minus; 81 &euro;</td></tr>
+          <tr><td>Beitragsr&uuml;ckerstattung</td><td>&minus; 0 &euro;</td></tr>
+          <tr class="sum"><td>Netto-Aufwand</td><td>129 &euro;</td></tr>
+        </table>
+        <div class="quota"><span>Zuschuss genutzt</span><span class="track"><span class="fill" style="width:31%"></span></span><b>31 %</b></div>
+        <ul class="vsfeat">
+          <li class="no">Mehrbettzimmer, kein Chefarzt</li>
+          <li class="no">Zahnersatz ca. 60 %</li>
+          <li class="no">R&uuml;ckerstattung meist durch Rechnungen aufgebraucht</li>
+        </ul>
       </div>
-      <div class="tf">
-        <h3>KOMFORT</h3>
-        <div class="ab">Beitrag ca. 600 &euro; &middot; Ihr Anteil</div><div class="pr">300 &euro;</div><div class="pm">pro Monat</div>
-        <ul><li>Zweibettzimmer &amp; Chefarzt</li><li>Zahnersatz ca. 80 %</li><li>Heilpraktiker &amp; Vorsorge</li></ul>
-        <div class="save">Arbeitgeber zahlt <b>300 &euro;</b> im Monat</div>
-      </div>
-      <div class="tf hl">
-        <span class="tag">BELIEBT</span>
-        <h3>PREMIUM</h3>
-        <div class="ab">Beitrag ca. 860 &euro; &middot; Ihr Anteil</div><div class="pr">430 &euro;</div><div class="pm">pro Monat</div>
-        <ul><li>Einbettzimmer &amp; Chefarzt</li><li>Zahnersatz bis 100 %, Brille</li><li>Beitragsr&uuml;ckerstattung</li></ul>
-        <div class="save">Arbeitgeber zahlt <b>430 &euro;</b> im Monat</div>
-      </div>
-      <div class="tf">
-        <h3>EXKLUSIV</h3>
-        <div class="ab">Beitrag ca. 1.120 &euro; &middot; Ihr Anteil</div><div class="pr">560 &euro;</div><div class="pm">pro Monat</div>
-        <ul><li>Weltweit Privatpatient</li><li>Zahn &amp; Kur ohne Begrenzung</li><li>Hohes Krankentagegeld</li></ul>
-        <div class="save">Arbeitgeber zahlt <b>560 &euro;</b> im Monat</div>
+
+      <div class="vscard win">
+        <div class="vshd"><h3>KOMFORTTARIF</h3><span class="tagline">760 &euro; Beitrag</span></div>
+        <table class="calc">
+          <tr><td>Monatsbeitrag</td><td>760 &euro;</td></tr>
+          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 380 &euro;</td></tr>
+          <tr><td>Steuerersparnis</td><td>&minus; 124 &euro;</td></tr>
+          <tr><td>Beitragsr&uuml;ckerstattung</td><td>&minus; 95 &euro;</td></tr>
+          <tr class="sum"><td>Netto-Aufwand</td><td>161 &euro;</td></tr>
+        </table>
+        <div class="quota"><span>Zuschuss genutzt</span><span class="track"><span class="fill" style="width:57%"></span></span><b>57 %</b></div>
+        <ul class="vsfeat">
+          <li>Einbettzimmer &amp; Chefarzt</li>
+          <li>Zahnersatz bis 100 %, Brille</li>
+          <li>2 Monatsbeitr&auml;ge R&uuml;ckerstattung bei Leistungsfreiheit</li>
+        </ul>
       </div>
     </div>
 
-    <h2>Mit Kindern rechnet es sich doppelt</h2>
-    <div class="two" style="margin-bottom:7mm">
+    <div class="punch">
+      <div class="big">32 &euro;</div>
+      <p>Unterschied im Monat &ndash; f&uuml;r Einbettzimmer, Chefarzt, vollen Zahnersatz und eine R&uuml;ckerstattung,
+         die es im Spartarif praktisch nie gibt. <b style="color:#fff">340 &euro; mehr Beitrag, 32 &euro; mehr Aufwand.</b></p>
+    </div>
+
+    <h2>Warum der g&uuml;nstige Tarif teurer wird, als er aussieht</h2>
+    <div class="two" style="margin-bottom:5mm">
       <div class="box2">
-        <p class="rb-label" style="margin-bottom:10px">Komfort-Tarif, nur Sie</p>
-        <table class="calc">
-          <tr><td>Beitrag f&uuml;r Sie</td><td>600 &euro;</td></tr>
-          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 300 &euro;</td></tr>
-          <tr class="sum"><td>Ihr Eigenanteil</td><td>300 &euro;</td></tr>
-        </table>
-        <p style="margin:10px 0 0;font-size:10.5px;color:#9aa6b4;line-height:1.45">
-          Vom m&ouml;glichen Zuschuss bleiben 367 &euro; im Monat ungenutzt.</p>
+        <ul>
+          <li><b>Zuschuss bleibt liegen:</b> Ihr Arbeitgeber zahlt immer nur die H&auml;lfte &ndash; beim Spartarif
+              210 &euro; statt m&ouml;glicher 667 &euro;. Den Rest bekommen Sie nie ausgezahlt.</li>
+          <li><b>Weniger absetzbar:</b> Ein kleiner Eigenanteil senkt die Steuer entsprechend wenig.</li>
+        </ul>
       </div>
-      <div class="box2" style="border:2px solid var(--rb-primary)">
-        <p class="rb-label" style="margin-bottom:10px">Komfort-Tarif, Sie + 2 Kinder</p>
-        <table class="calc">
-          <tr><td>Beitrag f&uuml;r Sie</td><td>600 &euro;</td></tr>
-          <tr><td>Beitrag f&uuml;r 2 Kinder</td><td>+ 300 &euro;</td></tr>
-          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 450 &euro;</td></tr>
-          <tr class="sum"><td>Ihr Eigenanteil</td><td>450 &euro;</td></tr>
-        </table>
-        <p style="margin:10px 0 0;font-size:10.5px;color:#9aa6b4;line-height:1.45">
-          Beide Kinder privat versichert f&uuml;r 150 &euro; netto &ndash; die andere H&auml;lfte tr&auml;gt der Arbeitgeber.</p>
+      <div class="box2">
+        <ul>
+          <li><b>R&uuml;ckerstattung verpufft:</b> Wer wegen schwacher Leistungen jede Rechnung einreicht,
+              verliert die Beitragsr&uuml;ckerstattung.</li>
+          <li><b>Sie zahlen privat nach:</b> Zahnersatz, Chefarzt und Brille landen beim Spartarif
+              direkt in Ihrem Portemonnaie.</li>
+        </ul>
       </div>
     </div>
 
     <div class="honest">
       <div class="lb">Ehrlich gesagt:</div>
-      <p>Die PKV ist kein Selbstl&auml;ufer. Beitr&auml;ge h&auml;ngen von Alter und Gesundheit ab, jedes Familienmitglied wird
-         einzeln versichert, eine Beitragsr&uuml;ckerstattung mindert den Sonderausgabenabzug, und zur&uuml;ck in die
-         gesetzliche Kasse geht es kaum. Ab 2027 brauchen Angestellte mehr als 84.150 &euro; Jahresgehalt, um
-         &uuml;berhaupt wechseln zu d&uuml;rfen. Genau deshalb rechnen wir Ihren Fall gemeinsam durch.</p>
+      <p>Die Zahlen sind ein Beispiel, kein Versprechen: Steuerersparnis h&auml;ngt von Ihrem Steuersatz ab, die
+         R&uuml;ckerstattung gibt es nur bei Leistungsfreiheit und sie mindert den Sonderausgabenabzug &ndash; beides ist
+         hier bereits ber&uuml;cksichtigt. Ein h&ouml;herwertiger Tarif bedeutet auch h&ouml;here Beitr&auml;ge im Alter, wenn der
+         Arbeitgeberzuschuss wegf&auml;llt. Genau deshalb rechnen wir Ihren Fall gemeinsam durch.</p>
     </div>
   </div>
 
   <div class="cta">
     <div>
-      <div class="t">Holen Sie sich Ihren vollen Zuschuss?</div>
-      <div class="s">Wir pr&uuml;fen Beitrag, Kinder, Steuer und R&uuml;ckerstattung in einem kurzen Gespr&auml;ch.</div>
+      <div class="t">Was bleibt bei Ihnen netto h&auml;ngen?</div>
+      <div class="s">Wir rechnen Beitrag, Zuschuss, Steuer und R&uuml;ckerstattung f&uuml;r Ihren Fall durch.</div>
     </div>
     <div class="k">
       <span data-rb="contact"></span><br>
@@ -545,10 +575,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   </div>
 
   <div class="disc">
-    Unverbindliche Beispielrechnung. Beitr&auml;ge sind Richtwerte und h&auml;ngen von Alter, Gesundheit, Tarif und Anbieter ab;
+    Unverbindliche Beispielrechnung. Annahmen: Grenzsteuersatz 42 %, absetzbarer Basisanteil 92 % (Spartarif) bzw.
+    78 % (Komforttarif) des Beitrags, Beitragsr&uuml;ckerstattung 2 Monatsbeitr&auml;ge pro Jahr bei Leistungsfreiheit,
+    nach Steuerwirkung angesetzt. Beitr&auml;ge sind Richtwerte und h&auml;ngen von Alter, Gesundheit, Tarif und Anbieter ab;
     der Arbeitgeber zahlt die H&auml;lfte des Beitrags, h&ouml;chstens 667,16 &euro; im Monat, und nur bei Vorliegen der
-    Voraussetzungen des &sect; 257 SGB V. Keine Versicherungs-, Steuer- oder Rechtsberatung und kein Angebot. Ma&szlig;geblich
-    sind die Bedingungen des jeweiligen Versicherers. Stand: Dezember 2026.
+    Voraussetzungen des &sect; 257 SGB V. Keine Versicherungs-, Steuer- oder Rechtsberatung und kein Angebot.
+    Stand: Dezember 2026.
   </div>
 </section>
 
