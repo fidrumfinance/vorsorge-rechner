@@ -9,7 +9,7 @@ js = (root / 'standard/rechner-brand.js').read_text(encoding='utf-8')
 block = '<!--RB-STANDARD-->\n<meta name="robots" content="noindex">\n<style id="rb-standard">\n' + css + '</style>\n<script id="rb-brand">\n' + js + '</script>\n<!--/RB-STANDARD-->'
 pat = re.compile(r'<!--RB-STANDARD-->.*?<!--/RB-STANDARD-->', re.S)
 n = 0
-for f in sorted(root.glob('r-kk2rq0qxhw/*.html')):
+for f in sorted(root.glob('r-kk2rq0qxhw/*.html')) + sorted(root.glob('unterlagen/*.html')):
     s = f.read_text(encoding='utf-8')
     if '<!--RB-STANDARD-->' not in s:
         continue
