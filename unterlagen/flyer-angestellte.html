@@ -354,6 +354,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .calc td { padding: 7px 10px; border-bottom: 1px solid #e6eaef; color: #5a6a7e; }
   .calc td:last-child { text-align: right; font-weight: 700; color: var(--rb-primary); white-space: nowrap; }
   .calc tr.sum td { border-bottom: 0; border-top: 2px solid var(--rb-primary); font-weight: 800; color: var(--rb-primary); font-size: 13px; }
+  /* Seite 2 etwas kompakter, damit alles auf eine Seite passt */
+  .tariffs { margin: 6mm 0 5mm; }
+  .tf { padding: 10px 10px; }
+  .tf .pr { font-size: 23px; }
+  .honest { padding: 11px 14px; margin-bottom: 5mm; }
+  .cta { margin-top: 5mm; padding: 12px 16px; }
+  .disc { padding: 4mm 14mm 7mm; }
 </style>
 
 </head>
@@ -458,72 +465,71 @@ button, input, select, textarea { font: inherit; color: inherit; }
   </div>
 
   <div class="h2page">
-    <h1>Was eine Familie wirklich zahlt</h1>
-    <p>Beispiel: Angestellter, 38 Jahre, Gehalt &uuml;ber der Versicherungspflichtgrenze, zwei Kinder (5 und 8),
-       Partnerin gesetzlich versichert. Komfort-Tarif, inkl. Pflegepflichtversicherung.</p>
+    <h1>So k&ouml;nnte Ihre PKV aussehen</h1>
+    <p>Vier Beispiel-Tarife, jeweils mit dem, was nach dem Arbeitgeberzuschuss bei Ihnen bleibt.
+       Beispiel: Angestellter, 38 Jahre, ohne Vorerkrankungen, inkl. Pflegepflichtversicherung.</p>
   </div>
 
   <div class="body" style="padding-top:0">
-    <div class="two" style="margin:7mm 0 8mm">
-      <div class="box2">
-        <p class="rb-label" style="margin-bottom:10px">Ohne Kinder im Vertrag</p>
-        <table class="calc">
-          <tr><td>Beitrag f&uuml;r Sie</td><td>520 &euro;</td></tr>
-          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 260 &euro;</td></tr>
-          <tr class="sum"><td>Ihr Eigenanteil</td><td>260 &euro;</td></tr>
-        </table>
-        <p style="margin:10px 0 0;font-size:10.5px;color:#9aa6b4;line-height:1.45">
-          298 &euro; m&ouml;glicher Zuschuss bleiben jeden Monat ungenutzt.</p>
+    <div class="tariffs">
+      <div class="tf">
+        <h3>STARTER</h3>
+        <div class="ab">Beitrag ca. 410 &euro; &middot; Ihr Anteil</div><div class="pr">205 &euro;</div><div class="pm">pro Monat</div>
+        <ul><li>Solider Grundschutz</li><li>Mehrbettzimmer</li><li>Sp&auml;ter aufstocken ohne neue Gesundheitspr&uuml;fung</li></ul>
+        <div class="save">Arbeitgeber zahlt <b>205 &euro;</b> im Monat</div>
       </div>
-      <div class="box2" style="border:2px solid var(--rb-primary)">
-        <p class="rb-label" style="margin-bottom:10px">Mit beiden Kindern im Vertrag</p>
-        <table class="calc">
-          <tr><td>Beitrag f&uuml;r Sie</td><td>520 &euro;</td></tr>
-          <tr><td>Beitrag f&uuml;r 2 Kinder</td><td>+ 300 &euro;</td></tr>
-          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 410 &euro;</td></tr>
-          <tr class="sum"><td>Ihr Eigenanteil</td><td>410 &euro;</td></tr>
-        </table>
-        <p style="margin:10px 0 0;font-size:10.5px;color:#9aa6b4;line-height:1.45">
-          Beide Kinder privat versichert f&uuml;r 150 &euro; Eigenanteil im Monat &ndash; den Rest tr&auml;gt der Arbeitgeber.</p>
+      <div class="tf">
+        <h3>KOMFORT</h3>
+        <div class="ab">Beitrag ca. 600 &euro; &middot; Ihr Anteil</div><div class="pr">300 &euro;</div><div class="pm">pro Monat</div>
+        <ul><li>Zweibettzimmer &amp; Chefarzt</li><li>Zahnersatz ca. 80 %</li><li>Heilpraktiker &amp; Vorsorge</li></ul>
+        <div class="save">Arbeitgeber zahlt <b>300 &euro;</b> im Monat</div>
+      </div>
+      <div class="tf hl">
+        <span class="tag">BELIEBT</span>
+        <h3>PREMIUM</h3>
+        <div class="ab">Beitrag ca. 860 &euro; &middot; Ihr Anteil</div><div class="pr">430 &euro;</div><div class="pm">pro Monat</div>
+        <ul><li>Einbettzimmer &amp; Chefarzt</li><li>Zahnersatz bis 100 %, Brille</li><li>Beitragsr&uuml;ckerstattung</li></ul>
+        <div class="save">Arbeitgeber zahlt <b>430 &euro;</b> im Monat</div>
+      </div>
+      <div class="tf">
+        <h3>EXKLUSIV</h3>
+        <div class="ab">Beitrag ca. 1.120 &euro; &middot; Ihr Anteil</div><div class="pr">560 &euro;</div><div class="pm">pro Monat</div>
+        <ul><li>Weltweit Privatpatient</li><li>Zahn &amp; Kur ohne Begrenzung</li><li>Hohes Krankentagegeld</li></ul>
+        <div class="save">Arbeitgeber zahlt <b>560 &euro;</b> im Monat</div>
       </div>
     </div>
 
-    <h2>Drei Hebel, die meist liegen bleiben</h2>
+    <h2>Mit Kindern rechnet es sich doppelt</h2>
     <div class="two" style="margin-bottom:7mm">
       <div class="box2">
-        <ul>
-          <li><b>Zuschuss f&uuml;r Kinder nicht beantragt:</b> Die Lohnabrechnung zieht ihn nicht automatisch nach &ndash;
-              die PKV-Bescheinigung muss in die Personalabteilung.</li>
-          <li><b>Zu viel eingereicht:</b> Kleine Rechnungen selbst tragen kann mehr bringen als die Erstattung,
-              wenn dadurch die Beitragsr&uuml;ckerstattung erhalten bleibt.</li>
-        </ul>
+        <p class="rb-label" style="margin-bottom:10px">Komfort-Tarif, nur Sie</p>
+        <table class="calc">
+          <tr><td>Beitrag f&uuml;r Sie</td><td>600 &euro;</td></tr>
+          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 300 &euro;</td></tr>
+          <tr class="sum"><td>Ihr Eigenanteil</td><td>300 &euro;</td></tr>
+        </table>
+        <p style="margin:10px 0 0;font-size:10.5px;color:#9aa6b4;line-height:1.45">
+          Vom m&ouml;glichen Zuschuss bleiben 367 &euro; im Monat ungenutzt.</p>
       </div>
-      <div class="box2">
-        <ul>
-          <li><b>Steuer nicht mitgerechnet:</b> Der Eigenanteil der Basisabsicherung senkt die Steuerlast &ndash;
-              der echte Nettoaufwand liegt meist deutlich unter dem Beitrag.</li>
-          <li><b>Tarif nie gepr&uuml;ft:</b> Selbstbehalt, Beitragsentlastung im Alter und Tarifwechsel nach
-              &sect; 204 VVG bleiben oft ungenutzt.</li>
-        </ul>
+      <div class="box2" style="border:2px solid var(--rb-primary)">
+        <p class="rb-label" style="margin-bottom:10px">Komfort-Tarif, Sie + 2 Kinder</p>
+        <table class="calc">
+          <tr><td>Beitrag f&uuml;r Sie</td><td>600 &euro;</td></tr>
+          <tr><td>Beitrag f&uuml;r 2 Kinder</td><td>+ 300 &euro;</td></tr>
+          <tr><td>Arbeitgeberzuschuss</td><td>&minus; 450 &euro;</td></tr>
+          <tr class="sum"><td>Ihr Eigenanteil</td><td>450 &euro;</td></tr>
+        </table>
+        <p style="margin:10px 0 0;font-size:10.5px;color:#9aa6b4;line-height:1.45">
+          Beide Kinder privat versichert f&uuml;r 150 &euro; netto &ndash; die andere H&auml;lfte tr&auml;gt der Arbeitgeber.</p>
       </div>
     </div>
 
     <div class="honest">
       <div class="lb">Ehrlich gesagt:</div>
-      <p>Die PKV ist kein Selbstl&auml;ufer. Beitr&auml;ge h&auml;ngen von Alter und Gesundheit ab, jedes Familienmitglied
-         wird einzeln versichert, eine R&uuml;ckerstattung mindert den Sonderausgabenabzug, und zur&uuml;ck in die
-         gesetzliche Kasse geht es kaum. Ab 2027 brauchen Angestellte au&szlig;erdem mehr als 84.150 &euro; Jahresgehalt,
-         um &uuml;berhaupt wechseln zu d&uuml;rfen. Genau deshalb rechnen wir Ihren Fall gemeinsam durch.</p>
-    </div>
-
-    <h2>Ihre Vorteile als Privatpatient</h2>
-    <div class="adv">
-      <div><b>Schnellere Termine</b> &ndash; beim Facharzt</div>
-      <div><b>Freie Arztwahl</b> &ndash; auch Privat&auml;rzte</div>
-      <div><b>Einbettzimmer &amp; Chefarzt</b> &ndash; im Krankenhaus</div>
-      <div><b>Moderne Medizin</b> &ndash; &uuml;ber den Kassenkatalog hinaus</div>
-      <div><b>Garantierte Leistungen</b> &ndash; keine K&uuml;rzung per Gesetz</div>
-      <div><b>Geld zur&uuml;ck</b> &ndash; bei Leistungsfreiheit</div>
+      <p>Die PKV ist kein Selbstl&auml;ufer. Beitr&auml;ge h&auml;ngen von Alter und Gesundheit ab, jedes Familienmitglied wird
+         einzeln versichert, eine Beitragsr&uuml;ckerstattung mindert den Sonderausgabenabzug, und zur&uuml;ck in die
+         gesetzliche Kasse geht es kaum. Ab 2027 brauchen Angestellte mehr als 84.150 &euro; Jahresgehalt, um
+         &uuml;berhaupt wechseln zu d&uuml;rfen. Genau deshalb rechnen wir Ihren Fall gemeinsam durch.</p>
     </div>
   </div>
 
@@ -539,10 +545,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   </div>
 
   <div class="disc">
-    Unverbindliche Beispielrechnung zur Veranschaulichung. Beitr&auml;ge sind Richtwerte und h&auml;ngen von Alter,
-    Gesundheitszustand, Tarif und Anbieter ab; der Arbeitgeberzuschuss setzt voraus, dass die Voraussetzungen des
-    &sect; 257 SGB V erf&uuml;llt sind. Keine Versicherungs-, Steuer- oder Rechtsberatung und kein Angebot. Ma&szlig;geblich sind
-    ausschlie&szlig;lich die Bedingungen des jeweiligen Versicherers und die geltende Rechtslage. Stand: Dezember 2026.
+    Unverbindliche Beispielrechnung. Beitr&auml;ge sind Richtwerte und h&auml;ngen von Alter, Gesundheit, Tarif und Anbieter ab;
+    der Arbeitgeber zahlt die H&auml;lfte des Beitrags, h&ouml;chstens 667,16 &euro; im Monat, und nur bei Vorliegen der
+    Voraussetzungen des &sect; 257 SGB V. Keine Versicherungs-, Steuer- oder Rechtsberatung und kein Angebot. Ma&szlig;geblich
+    sind die Bedingungen des jeweiligen Versicherers. Stand: Dezember 2026.
   </div>
 </section>
 
