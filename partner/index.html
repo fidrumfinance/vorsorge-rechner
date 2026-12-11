@@ -2,7 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Partnerportal">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex, nofollow">
 <title>Rechner-Bibliothek für Partner</title>
 <script src="config.js"></script>
@@ -163,12 +168,16 @@
   .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .doc-pages canvas { width: 100%; height: auto; display: block; margin: 0 auto 14px; background: #fff; border: 1px solid var(--border); border-radius: 2px; box-shadow: 0 2px 10px rgba(15,35,65,.07); }
   .doc-pages.nosave canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .pres { position: fixed; inset: 0; z-index: 200; background: #0b1a30; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
-  .pres canvas { max-width: 100vw; max-height: 100vh; display: block; box-shadow: 0 0 40px rgba(0,0,0,.4); -webkit-touch-callout: none; user-select: none; }
-  .pres-ui { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px; align-items: center; opacity: .9; }
+  .pres { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 200; background: #0b1a30; display: flex; align-items: center; justify-content: center; touch-action: none; overscroll-behavior: none; }
+  @supports (height: 100dvh) { .pres { height: 100dvh; } }
+  body.presenting { overflow: hidden; position: fixed; inset: 0; width: 100%; }
+  .pres canvas { max-width: 100%; max-height: 100%; display: block; box-shadow: 0 0 40px rgba(0,0,0,.4); -webkit-touch-callout: none; user-select: none; }
+  .pres-ui { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 8px; align-items: center; opacity: .9; }
   .pres-ui button { background: rgba(11,26,48,.6); color: #fff; border: 1px solid rgba(184,151,95,.5); border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
   .pres-ui span { color: #fff; background: rgba(11,26,48,.6); border-radius: 20px; padding: 6px 10px; font-size: 13px; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
-  .pres-close { position: absolute; top: 12px; right: 12px; background: rgba(11,26,48,.6); color: #fff; border: 1px solid rgba(184,151,95,.5); border-radius: 20px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .pres-hint { position: absolute; left: 50%; transform: translateX(-50%); top: calc(14px + env(safe-area-inset-top, 0px)); max-width: min(520px, 86vw); background: rgba(11,26,48,.82); color: #fff; border: 1px solid rgba(184,151,95,.5); border-radius: 20px; padding: 8px 14px; font-size: 12.5px; line-height: 1.45; text-align: center; transition: opacity .4s; }
+  @media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top, 0px); } }
+  .pres-close { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); background: rgba(11,26,48,.6); color: #fff; border: 1px solid rgba(184,151,95,.5); border-radius: 20px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
   .who-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 12px; max-height: 220px; overflow: auto; border: 1px solid var(--border); border-radius: var(--rs); padding: 10px; }
   .who-list label { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text); }
   .chk { flex-direction: row !important; align-items: center; gap: 8px !important; }
@@ -525,6 +534,7 @@
 <div class="pres" id="pres" hidden>
   <canvas id="presCv"></canvas>
   <button class="pres-close" id="presClose" type="button">✕ Beenden</button>
+  <div class="pres-hint" id="presHint" hidden></div>
   <div class="pres-ui"><button id="presPrev" type="button">‹ Zurück</button><span id="presNum"></span><button id="presNext" type="button">Weiter ›</button></div>
 </div>
 
@@ -1011,21 +1021,44 @@
     presPage = Math.max(1, Math.min(curPdf.numPages, n)); const tok = ++presTok;
     $('presNum').textContent = presPage + ' / ' + curPdf.numPages;
     const off = document.createElement('canvas');
-    await drawPage(curPdf, presPage, off, window.innerWidth, window.innerHeight);
+    const host = $('pres'), vv = window.visualViewport;
+    const w = host.clientWidth || (vv && vv.width) || window.innerWidth;
+    const h = host.clientHeight || (vv && vv.height) || window.innerHeight;
+    await drawPage(curPdf, presPage, off, w, h);
     if (tok !== presTok) return;
     const cv = $('presCv'); cv.width = off.width; cv.height = off.height; cv.style.width = off.style.width; cv.style.height = off.style.height;
     cv.getContext('2d').drawImage(off, 0, 0);
   }
+  let presHintShown = false, presScrollY = 0;
+  function presHint(msg) {
+    const h = $('presHint'); if (!h) return;
+    h.textContent = msg; h.hidden = false; h.style.opacity = '1';
+    setTimeout(() => { h.style.opacity = '0'; setTimeout(() => { h.hidden = true; }, 500); }, 6000);
+  }
   function startPresent(n) {
     if (!curPdf) return;
-    $('pres').hidden = false;
-    const el = $('pres'), fs = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (fs) { try { const r = fs.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+    const el = $('pres');
+    el.hidden = false;
+    presScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.classList.add('presenting');
+    // Echtes Vollbild, wo der Browser es anbietet (Desktop, Android, iPadOS 26+)
+    const fs = el.requestFullscreen || el.webkitRequestFullscreen;
+    let tried = false;
+    if (fs) { try { const r = fs.call(el); tried = true; if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+    // iPhone/iPad-Safari ohne Element-Vollbild: Overlay fuellt den Viewport, Browserleisten bleiben
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!tried && !standalone && !presHintShown) {
+      presHintShown = true;
+      presHint('Die Präsentation füllt den Bildschirm. Für echtes Vollbild ohne Safari-Leisten: Portal über „Teilen → Zum Home-Bildschirm“ hinzufügen und von dort starten.');
+    }
     showPresPage(n || 1);
   }
   function stopPresent() {
     const p = $('pres'); if (!p || p.hidden) return;
     p.hidden = true;
+    document.body.classList.remove('presenting');
+    window.scrollTo(0, presScrollY);
+    const h = $('presHint'); if (h) h.hidden = true;
     const fe = document.fullscreenElement || document.webkitFullscreenElement;
     if (fe) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const r = ex.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
   }
@@ -1045,10 +1078,12 @@
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); showPresPage(presPage - 1); }
   });
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => {
-    if (!(document.fullscreenElement || document.webkitFullscreenElement) && !$('pres').hidden) { $('pres').hidden = true; }
+    if (!(document.fullscreenElement || document.webkitFullscreenElement) && !$('pres').hidden) { stopPresent(); }
     else if (!$('pres').hidden) showPresPage(presPage);
   }));
   window.addEventListener('resize', () => { if (!$('pres').hidden) showPresPage(presPage); });
+  window.addEventListener('orientationchange', () => { if (!$('pres').hidden) setTimeout(() => showPresPage(presPage), 250); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!$('pres').hidden) showPresPage(presPage); });
 
   // ---------- Branding ----------
   const NEUTRAL = { name: '', short: '', claim: '', logo: '', contact: '', booking: '' };

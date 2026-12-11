@@ -1,0 +1,11 @@
+{
+  "name": "Fidrum Partnerportal",
+  "short_name": "Partnerportal",
+  "description": "Rechner, Präsentationen, Skripte, Videos und Unterlagen für Fidrum-Partner.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1a30",
+  "theme_color": "#0f2341"
+}
