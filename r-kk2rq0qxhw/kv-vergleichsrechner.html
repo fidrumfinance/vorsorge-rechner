@@ -396,7 +396,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <div class="rb-logo" data-rb="logo"></div>
     <div><div class="rb-title">GKV oder PKV</div><div class="rb-sub" data-rb="name"></div></div>
   </div>
-  <div class="rb-header-right"><div class="rb-badge">Rechengrößen 2026</div></div>
+  <div class="rb-header-right"><div class="rb-badge">Rechengrößen 2027</div></div>
 </header>
 <div class="wrap">
   <h1>GKV oder <em>PKV</em>.</h1>
@@ -405,7 +405,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <div class="fact"><b id="fPkv">—</b><span>Ihre Annahme für die PKV, pro Jahr.<br>Historisch: <b>3,4 %</b> (2006–2026, WIP)</span></div>
     <div class="fact"><b id="fGkv">—</b><span id="fGkvSub">Ihre Annahme für die GKV, pro Jahr.<br>Historisch: <b>3,9 %</b> (gleicher Zeitraum)</span></div>
     <div class="fact"><b id="fZb">—</b><span id="fZbSub">Zusatzbeitrag am Ende der Laufzeit.<br>Heute: <b>2,9 %</b> Rechengröße, tatsächlich 3,13 %</span></div>
-    <div class="fact"><b id="fBbg">—</b><span id="fBbgSub">Bemessungsgrenze bei Renteneintritt.<br>Heute: <b>5.812,50 €</b> im Monat</span></div>
+    <div class="fact"><b id="fBbg">—</b><span id="fBbgSub">Bemessungsgrenze bei Renteneintritt.<br>Heute: <b>6.375 €</b> im Monat</span></div>
   </div>
 
   <div class="cols">
@@ -445,7 +445,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="f" id="rowGkvG"><label for="gkvG">Beitragsanstieg GKV <span class="hint">% / Jahr — Satz, Grenze und Einkommen zusammen</span></label><input type="number" id="gkvG" value="4.5" step="0.1"></div>
         <div class="f" id="rowZbStep"><label for="zbStep">Anstieg Zusatzbeitrag <span class="hint">%-Punkte / Jahr</span></label><input type="number" id="zbStep" value="0.25" step="0.05"></div>
         <div class="f" id="rowZbCap"><label for="zbCap">Obergrenze Zusatzbeitrag <span class="hint">%</span></label><input type="number" id="zbCap" value="6" step="0.5"></div>
-        <div class="f"><label for="bbg">Beitragsbemessungsgrenze <span class="hint">€ / Monat, heute</span></label><input type="number" id="bbg" value="5812.5" step="12.5"></div>
+        <div class="f"><label for="bbg">Beitragsbemessungsgrenze KV <span class="hint">€ / Monat, heute</span></label><input type="number" id="bbg" value="6375" step="12.5"></div>
+        <div class="f"><label for="bbgP">Beitragsbemessungsgrenze Pflege <span class="hint">€ / Monat — 2027 niedriger als in der KV</span></label><input type="number" id="bbgP" value="6075" step="12.5"></div>
         <div class="f"><label for="bbgG">Anstieg der Bemessungsgrenze <span class="hint">% / Jahr — historisch 2,5; deckelt auch den AG-Zuschuss</span></label><input type="number" id="bbgG" value="2.5" step="0.25"></div>
       </fieldset>
 
@@ -539,7 +540,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         </div>
       </div>
 
-      <p class="foot">Rechengrößen 2026: Beitragssatz 14,6 %, Bemessungsgrenze 5.812,50 €/Monat, Pflege 3,6 % bzw. 4,2 % für Kinderlose. Rentenphase mit KVdR. Alle Prognosen sind Fortschreibungen Ihrer Annahmen, keine Zusagen und keine Beratung.</p>
+      <p class="foot">Rechengrößen 2027: Beitragssatz 14,6 %, durchschnittlicher Zusatzbeitrag 2,9 %, Bemessungsgrenze 6.375 €/Monat in der KV und 6.075 €/Monat in der Pflege, Pflege 3,6 % bzw. 4,2 % für Kinderlose. Rentenphase mit KVdR. Alle Prognosen sind Fortschreibungen Ihrer Annahmen, keine Zusagen und keine Beratung.</p>
     </div>
   </div>
 </div>
@@ -642,8 +643,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   var PFL_KIND = 3.6;      // Pflege mit Kind
   var PFL_KINDERLOS = 4.2; // Pflege kinderlos
   var AVG_ZB_START = 2.9;  // durchschnittlicher Zusatzbeitrag (Rechengröße für AG-Zuschuss)
-  var MIN_BASE = 1300;     // Mindestbemessung Selbstständige, ca.
-  var FREIBETRAG_VB = 190; // Freibetrag Versorgungsbezüge, ca.
+  var MIN_BASE = 1376.67;  // Mindestbemessung Selbstständige: 1/3 der Bezugsgröße 2027 (4.130 €)
+  var FREIBETRAG_VB = 206.5; // Freibetrag Versorgungsbezüge: 1/20 der Bezugsgröße 2027
 
   function compute(){
     var startAge = num('age'), maxAge = num('maxAge'), retire = num('retire');
@@ -653,7 +654,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     var infl = num('infl')/100;
 
     var income = num('income'), g = num('growth')/100;
-    var bbg = num('bbg'), bbgG = num('bbgG')/100;
+    var bbg = num('bbg'), bbgP = num('bbgP'), bbgG = num('bbgG')/100;
     var zb = num('zusatz'), zbStep = num('zbStep'), zbCap = num('zbCap');
     var avgZb = AVG_ZB_START;
 
@@ -661,7 +662,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     // Einkommensentwicklung zusammen. Die Struktur bleibt dafür eingefroren.
     var pausch = state.gkvMode === 'pauschal';
     var gkvG = num('gkvG')/100;
-    var income0 = income, bbg0 = bbg, zb0 = zb;
+    var income0 = income, bbg0 = bbg, bbgP0 = bbgP, zb0 = zb;
 
     var pkvSelf = num('pkvBase'), pkvSp = num('pkvSpouse');
     var kidPrem = children.map(function(k){ return k.prem; });
@@ -685,7 +686,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
     for (var age = startAge; age <= maxAge; age++){
       var t = age - startAge;
-      var year = 2026 + t;
+      var year = 2027 + t;
       var retired = age >= retire;
       var deflate = real ? Math.pow(1+infl, -t) : 1;
 
@@ -741,6 +742,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       // wird am Ende mit einer einzigen Rate hochskaliert.
       var gIncome  = pausch ? income0  : income;
       var gBbg     = pausch ? bbg0     : bbg;
+      var gBbgP    = pausch ? bbgP0    : bbgP;
       var gZb      = pausch ? zb0      : zb;
       var gRente   = pausch ? rente0   : rente;
       var gBetrieb = pausch ? betrieb0 : betrieb;
@@ -749,16 +751,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
       if (!retired){
         // ---------------- Erwerbsphase ----------------
-        var base = state.employed ? Math.min(gIncome, gBbg)
-                                  : Math.min(Math.max(gIncome, MIN_BASE*Math.pow(1+bbgG,pausch?0:t)), gBbg);
+        // KV und Pflege haben seit 2027 unterschiedliche Bemessungsgrenzen
+        var roh = state.employed ? gIncome
+                                 : Math.max(gIncome, MIN_BASE*Math.pow(1+bbgG,pausch?0:t));
+        var base = Math.min(roh, gBbg), baseP = Math.min(roh, gBbgP);
         if (state.employed){
           var pflAN = pflGesamt/2 + (hasKids ? -pflAbschlag : 0.6);
-          gkv = base*(ALLG+gZb)/200 + base*pflAN/100;
+          gkv = base*(ALLG+gZb)/200 + baseP*pflAN/100;
           var maxZ  = bbg*(ALLG+avgZb)/200;
-          var maxZP = bbg*PFL_KIND/200;
+          var maxZP = bbgP*PFL_KIND/200;
           pkv = (pkvKV - Math.min(pkvKV/2, maxZ)) + (pkvPfl - Math.min(pkvPfl/2, maxZP));
         } else {
-          gkv = base*(ALLG+gZb)/100 + base*Math.max(0, pflGesamt - pflAbschlag)/100;
+          gkv = base*(ALLG+gZb)/100 + baseP*Math.max(0, pflGesamt - pflAbschlag)/100;
           pkv = pkvKV + pkvPfl;
         }
       } else {
@@ -766,13 +770,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
         var vb = Math.max(0, gBetrieb - gFrei);
         // KVdR: Beitrag nur auf Rente und Versorgungsbezüge. Miet- und
         // Kapitaleinkünfte bleiben beitragsfrei.
-        var gkvBase = gRente + vb;
-        gkvBase = Math.min(gkvBase, gBbg);
+        var gkvRoh = gRente + vb;
+        var gkvBase = Math.min(gkvRoh, gBbg), pflBase = Math.min(gkvRoh, gBbgP);
         var renteAnteil = Math.min(gRente, gkvBase);
         var restAnteil = Math.max(0, gkvBase - renteAnteil);
         gkv = renteAnteil*(ALLG+gZb)/200          // Hälfte trägt die Rentenversicherung
             + restAnteil*(ALLG+gZb)/100           // Versorgungsbezüge & sonstige Einkünfte voll
-            + gkvBase*pflGesamt/100;               // Pflege trägt der Rentner allein
+            + pflBase*pflGesamt/100;               // Pflege trägt der Rentner allein
         var drv = Math.min(rente*(7.3+avgZb/2)/100, pkvKV/2);
         pkv = (pkvKV - drv) + pkvPfl;
       }
@@ -824,7 +828,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
                   cumG:cumG, cumP:cumP, cumPG:cumPG });
 
       // --- Parameter für Folgejahr ---------------------------------------
-      income *= (1+g); bbg *= (1+bbgG);
+      income *= (1+g); bbg *= (1+bbgG); bbgP *= (1+bbgG);
       zb = Math.min(zb + zbStep, zbCap);
       avgZb = Math.min(avgZb + zbStep, zbCap);
     }
@@ -1086,7 +1090,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     var bbgRet = rows[endIdx];
     $('fBbg').textContent = euro(bbgRet.bbgNom);
     $('fBbgSub').innerHTML = 'Bemessungsgrenze in Ihrem Alter '+bbgRet.age+
-      ' bei '+pct(num('bbgG'))+' Anstieg pro Jahr.<br>Historisch: <b>2,5 %</b> (3.562 € in 2006 → 5.812,50 € heute)';
+      ' bei '+pct(num('bbgG'))+' Anstieg pro Jahr.<br>Historisch: <b>2,8 %</b> (3.562 € in 2006 → 6.375 € in 2027)';
 
     if ($('investOn').checked){
       var potR = ri >= 0 ? rows[ri] : last;
