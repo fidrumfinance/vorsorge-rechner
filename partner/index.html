@@ -144,6 +144,34 @@
   .logo-prev { width: 48px; height: 48px; border-radius: var(--rs); border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; color: var(--light); font-size: 11px; }
   .logo-prev img { width: 100%; height: 100%; object-fit: contain; }
   input[type=color] { width: 46px; height: 42px; border: 1px solid var(--line); border-radius: var(--rs); padding: 3px; background: #fff; cursor: pointer; }
+  /* ----- Vorstellungsfolie (Folie 0 vor jeder Praesentation) ----- */
+  .vf-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+  .vf-fit { width: min(100%, 177.78vh); }
+  .vf { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden;
+        background: var(--vf-bg); color: var(--vf-ink); display: flex; flex-direction: column; }
+  .vf-body { flex: 1; display: flex; gap: 5cqw; padding: 6cqw 6cqw 2cqw; align-items: center; min-height: 0; }
+  .vf-photo { width: 27cqw; flex: none; aspect-ratio: 3/3.5; border-radius: 2cqw; overflow: hidden; background: var(--vf-chip);
+              display: flex; align-items: flex-end; justify-content: center; }
+  .vf-photo img, .vf-photo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vf-main { flex: 1; min-width: 0; }
+  .vf-eyebrow { font-size: 1.25cqw; letter-spacing: .22em; text-transform: uppercase; font-weight: 700; color: var(--vf-accent); margin-bottom: 1.4cqw; }
+  .vf h2 { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: 4.6cqw; line-height: 1.08; font-weight: 700; letter-spacing: -.01em; margin: 0 0 1.8cqw; }
+  .vf h2 em { color: var(--vf-accent); font-style: italic; }
+  .vf-intro { font-size: 1.7cqw; line-height: 1.5; color: var(--vf-muted); max-width: 40cqw; margin: 0 0 2.6cqw; }
+  .vf-points { display: flex; flex-direction: column; gap: 1.3cqw; }
+  .vf-point { display: flex; align-items: center; gap: 1.4cqw; }
+  .vf-ico { width: 3.4cqw; height: 3.4cqw; flex: none; border-radius: 50%; background: var(--vf-chip); color: var(--vf-accent);
+            display: flex; align-items: center; justify-content: center; }
+  .vf-ico svg { width: 1.8cqw; height: 1.8cqw; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .vf-point span { font-size: 1.75cqw; font-weight: 650; }
+  .vf-stats { display: flex; gap: 7cqw; padding: 2.6cqw 6cqw 4cqw; border-top: 1px solid var(--vf-rule); }
+  .vf-num { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: 4.1cqw; line-height: 1; color: var(--vf-accent); font-weight: 700; margin-bottom: .5cqw; }
+  .vf-cap { font-size: 1.35cqw; color: var(--vf-muted); }
+  .vf-logo { position: absolute; top: 4cqw; right: 6cqw; max-width: 20cqw; max-height: 5cqw; }
+  .vf-logo img { max-width: 20cqw; max-height: 5cqw; object-fit: contain; display: block; }
+  .vf-logo span { font-family: Georgia, serif; font-size: 1.8cqw; letter-spacing: .04em; }
+  .vf-empty { padding: 14px; font-size: 13px; color: var(--light); }
+  .intro-tile { border: 1px dashed var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 10px; cursor: pointer; }
   .pv { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; background: #f4f6f9; }
   .pv-head { background: var(--p); color: var(--onp); display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
   .pv-logo { width: 36px; height: 36px; border-radius: 8px; background: var(--a); color: var(--ona); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; overflow: hidden; flex-shrink: 0; }
@@ -368,6 +396,23 @@
           </div>
           <div class="field"><label for="bContact">Kontakt in der Fußzeile</label><input class="input" id="bContact" maxlength="100" placeholder="E-Mail oder Telefon"></div>
           <div class="field"><label for="bBooking">Link für „Termin buchen“ (optional)</label><input class="input" id="bBooking" placeholder="https://calendly.com/…"></div>
+          <div class="label" style="margin-top:22px">Vorstellungsfolie</div>
+          <p class="small" style="margin:-4px 0 10px">Diese Folie erscheint als erste Seite vor jeder Präsentation – vor Investment, GKV/PKV und allen weiteren.</p>
+          <div class="field"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="bIntroOn" checked> <span>Vorstellungsfolie zeigen</span></label></div>
+          <div class="field"><label>Foto</label>
+            <div class="row"><div class="logo-prev" id="bPhotoPrev">–</div>
+              <input type="file" id="bPhotoFile" accept="image/png,image/jpeg,image/webp" hidden>
+              <button type="button" class="btn ghost sm" id="bPhotoPick">Foto hochladen</button>
+              <button type="button" class="btn danger sm" id="bPhotoDel">Entfernen</button></div>
+            <span class="small">Hochformat wirkt am besten. Das Bild wird automatisch verkleinert.</span></div>
+          <div class="grid2">
+            <div class="field"><label for="bIntroEyebrow">Zeile darüber</label><input class="input" id="bIntroEyebrow" maxlength="40" placeholder="Kurz zu mir"></div>
+            <div class="field"><label for="bIntroTitle">Überschrift</label><input class="input" id="bIntroTitle" maxlength="60" placeholder="Ein Berater für"></div>
+          </div>
+          <div class="field"><label for="bIntroAccent">Hervorgehobenes Wort (kursiv, in Akzentfarbe)</label><input class="input" id="bIntroAccent" maxlength="30" placeholder="alles"></div>
+          <div class="field"><label for="bIntroText">Vorstellungstext</label><textarea class="input" id="bIntroText" rows="3" maxlength="300" placeholder="Ich bin … Ich berate …"></textarea></div>
+          <div class="field"><label>Schwerpunkte (bis zu vier)</label><div id="bIntroPoints"></div></div>
+          <div class="field"><label>Kennzahlen (bis zu drei)</label><div id="bIntroStats"></div></div>
           <div class="row"><button class="btn gold" type="submit" id="bSave">Branding speichern</button><button class="btn ghost" type="button" id="bReset">Alles leeren</button></div>
         </form>
       </div>
@@ -379,6 +424,10 @@
             <div class="pv-cta" id="pvCta">Termin buchen</div>
             <div class="pv-foot" id="pvFoot"></div>
           </div>
+        </div>
+        <div class="card"><div class="label">Vorschau der Vorstellungsfolie</div>
+          <div id="vfPrev"></div>
+          <p class="small" style="margin-top:8px">So sehen deine Kunden die erste Folie jeder Präsentation.</p>
         </div>
         <div class="card"><div class="label">Mit echtem Rechner testen</div>
           <p class="small" style="margin-bottom:10px">Öffnet einen Rechner mit dem Branding von links, auch ohne Speichern.</p>
@@ -537,6 +586,7 @@
 
 <div class="pres" id="pres" hidden>
   <canvas id="presCv"></canvas>
+  <div class="vf-stage" id="presIntro" hidden><div class="vf-fit" id="presIntroFit"></div></div>
   <iframe id="presFrame" title="Präsentation" hidden allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals allow-downloads"></iframe>
   <button class="pres-close" id="presClose" type="button">✕ Beenden</button>
   <div class="pres-hint" id="presHint" hidden></div>
@@ -855,6 +905,64 @@
   $('q').addEventListener('input', renderLib);
   $('libList').addEventListener('click', (e) => { const f = e.target.closest('.fav'); if (f) { toggleFav(f.dataset.fav, f.dataset.id); return; } const t = e.target.closest('.tile'); if (t) location.hash = '#r/' + encodeURIComponent(t.dataset.slug); });
 
+
+  // ---------- Vorstellungsfolie ----------
+  const VF_ICONS = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    home: '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M17 11a3 3 0 1 0-2-5.2"/><path d="M18 20c0-2.2-.9-3.6-2-4.5"/>',
+    shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+    chart: '<path d="M4 19V5M4 19h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+    doc: '<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/>',
+    heart: '<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>'
+  };
+  const VF_ICON_NAMES = { plus: 'Gesundheit', home: 'Immobilie', percent: 'Steuern', people: 'Familie', shield: 'Absicherung', chart: 'Anlage', doc: 'Vertrag', heart: 'Vorsorge' };
+  const VF_PH = '<svg viewBox="0 0 120 140" preserveAspectRatio="xMidYMax meet"><g fill="currentColor" opacity=".3"><circle cx="60" cy="48" r="23"/><path d="M14 140c0-26 20-44 46-44s46 18 46 44z"/></g></svg>';
+
+  function vfHex(c) { const m = /^#?([0-9a-fA-F]{6})$/.exec((c || '').trim()); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4), 16)] : null; }
+  function vfMix(c, w, t) { return c.map((v, i) => Math.round(v + (w[i] - v) * t)); }
+  function vfLum(c) { return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+  function vfStr(c) { return '#' + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); }
+  function vfTheme(primary, accent) {
+    const W = [255, 255, 255], B = [0, 0, 0];
+    let ink = vfHex(primary) || [26, 46, 74]; if (vfLum(ink) > 0.5) ink = vfMix(ink, B, 0.6);
+    let acc = vfHex(accent) || [245, 166, 35]; if (vfLum(acc) > 0.72) acc = vfMix(acc, B, 0.3);
+    return { bg: vfStr(vfMix(ink, W, 0.955)), ink: vfStr(ink), muted: vfStr(vfMix(ink, W, 0.45)),
+      accent: vfStr(acc), chip: vfStr(vfMix(acc, W, 0.86)), rule: vfStr(vfMix(ink, W, 0.86)) };
+  }
+  // Datenquelle: gespeicherte Branding-Zeile oder (in der Vorschau) das Formular
+  function introData(row) {
+    const r = row === undefined ? myBrand : row;
+    if (!r || r.intro_on === false) return null;
+    const pts = (r.intro_points || []).filter((p) => p && p.t), st = (r.intro_stats || []).filter((x) => x && (x.n || x.c));
+    if (!r.photo && !r.intro_title && !r.intro_text && !pts.length && !st.length) return null;
+    return { photo: r.photo || '', eyebrow: r.intro_eyebrow || 'Kurz zu mir', title: r.intro_title || '', accent: r.intro_accent || '',
+      text: r.intro_text || '', points: pts.slice(0, 4), stats: st.slice(0, 3), name: r.name || '', short: r.short || '', logo: r.logo || '',
+      primary: r.primary_color || r.primary || '', accentColor: r.accent_color || r.accent || '' };
+  }
+  function vfHtml(d) {
+    if (!d) return '<div class="vf-empty">Noch keine Angaben – die Folie erscheint erst, wenn du sie ausgefüllt hast.</div>';
+    const t = vfTheme(d.primary, d.accentColor);
+    const vars = 'background:' + t.bg + ';color:' + t.ink + ';--vf-bg:' + t.bg + ';--vf-ink:' + t.ink + ';--vf-muted:' + t.muted +
+      ';--vf-accent:' + t.accent + ';--vf-chip:' + t.chip + ';--vf-rule:' + t.rule;
+    const logo = d.logo ? '<div class="vf-logo"><img src="' + esc(d.logo) + '" alt=""></div>'
+      : (d.name ? '<div class="vf-logo"><span>' + esc(d.name) + '</span></div>' : '');
+    const photo = '<div class="vf-photo" style="color:' + t.ink + '">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="">' : VF_PH) + '</div>';
+    const head = (d.title || d.accent) ? '<h2>' + esc(d.title) + (d.accent ? (d.title ? ' ' : '') + '<em>' + esc(d.accent) + '</em>' : '') + '</h2>' : '';
+    const points = d.points.length ? '<div class="vf-points">' + d.points.map((p) =>
+      '<div class="vf-point"><span class="vf-ico"><svg viewBox="0 0 24 24">' + (VF_ICONS[p.i] || VF_ICONS.chart) + '</svg></span><span>' + esc(p.t) + '</span></div>').join('') + '</div>' : '';
+    const stats = d.stats.length ? '<div class="vf-stats">' + d.stats.map((x) =>
+      '<div><div class="vf-num">' + esc(x.n || '') + '</div><div class="vf-cap">' + esc(x.c || '') + '</div></div>').join('') + '</div>' : '';
+    return '<div class="vf" style="' + vars + '">' + logo +
+      '<div class="vf-body">' + photo + '<div class="vf-main">' +
+      (d.eyebrow ? '<div class="vf-eyebrow">' + esc(d.eyebrow) + '</div>' : '') + head +
+      (d.text ? '<p class="vf-intro">' + esc(d.text) + '</p>' : '') + points +
+      '</div></div>' + stats + '</div>';
+  }
+  const hasIntro = () => !!introData();
+  const presMin = () => (hasIntro() ? 0 : 1);
+
   // ---------- Viewer ----------
   let viewFrom = '';
   async function openPres(d) {
@@ -992,6 +1100,12 @@
       if (tok !== renderToken) { pdf.destroy(); return; }
       curPdf = pdf; flash('docMsg', ''); $('bPresent').hidden = false; logDoc(d, 'open');
       const w = Math.min(box.clientWidth || 860, 900);
+      if (hasIntro()) {
+        const tile = document.createElement('div'); tile.className = 'intro-tile'; tile.title = 'Deine Vorstellungsfolie';
+        tile.innerHTML = vfHtml(introData());
+        tile.addEventListener('click', () => startPresent(0));
+        box.appendChild(tile);
+      }
       for (let i = 1; i <= pdf.numPages; i++) {
         if (tok !== renderToken) return;
         const cv = document.createElement('canvas'); cv.setAttribute('aria-label', 'Seite ' + i);
@@ -1024,8 +1138,11 @@
   let presPage = 1, presTok = 0;
   async function showPresPage(n) {
     if (!curPdf) return;
-    presPage = Math.max(1, Math.min(curPdf.numPages, n)); const tok = ++presTok;
-    $('presNum').textContent = presPage + ' / ' + curPdf.numPages;
+    const min = presMin();
+    presPage = Math.max(min, Math.min(curPdf.numPages, n)); const tok = ++presTok;
+    $('presNum').textContent = (presPage - min + 1) + ' / ' + (curPdf.numPages - min + 1);
+    if (presPage === 0) { $('presIntroFit').innerHTML = vfHtml(introData()); $('presIntro').hidden = false; $('presCv').hidden = true; return; }
+    $('presIntro').hidden = true; $('presCv').hidden = false;
     const off = document.createElement('canvas');
     const host = $('pres'), vv = window.visualViewport;
     const w = host.clientWidth || (vv && vv.width) || window.innerWidth;
@@ -1046,6 +1163,7 @@
     presMode = mode;
     el.classList.toggle('html', mode === 'html');
     $('presCv').hidden = mode !== 'pdf';
+    $('presIntro').hidden = true;
     $('presFrame').hidden = mode !== 'html';
     $('presUi').hidden = mode !== 'pdf';
     el.hidden = false;
@@ -1085,7 +1203,7 @@
     const fe = document.fullscreenElement || document.webkitFullscreenElement;
     if (fe) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const r = ex.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
   }
-  $('bPresent').addEventListener('click', () => startPresent(1));
+  $('bPresent').addEventListener('click', () => startPresent(presMin()));
   $('bPresHtml').addEventListener('click', startPresentHtml);
   $('presClose').addEventListener('click', (e) => { e.stopPropagation(); stopPresent(); });
   $('presPrev').addEventListener('click', (e) => { e.stopPropagation(); showPresPage(presPage - 1); });
@@ -1112,7 +1230,7 @@
 
   // ---------- Branding ----------
   const NEUTRAL = { name: '', short: '', claim: '', logo: '', contact: '', booking: '' };
-  let brandFor = null, logoData = '';
+  let brandFor = null, logoData = '', photoData = '';
   async function loadMyBrand() {
     const { data } = await sb.from('brandings').select('*').eq('email', (me.email || '').toLowerCase()).maybeSingle();
     myBrand = data || null;
@@ -1129,7 +1247,8 @@
     return r.error ? [] : (r.data || []);
   }
   function presExtra(html, vereine) {
-    const tag = '<script>window.FEEDBACK_VEREINE=' + JSON.stringify(vereine || []).replace(/</g, '\\u003c') + ';<\/script>';
+    const tag = '<script>window.FEEDBACK_VEREINE=' + JSON.stringify(vereine || []).replace(/</g, '\\u003c') + ';' +
+      'window.PARTNER_INTRO=' + JSON.stringify(introData() || null).replace(/</g, '\\u003c') + ';<\/script>';
     return html.indexOf('<!--RB-STANDARD-->') >= 0 ? html.replace('<!--RB-STANDARD-->', tag + '<!--RB-STANDARD-->') : tag + html;
   }
   function injectBrand(html, rb) {
@@ -1144,6 +1263,53 @@
     return { name: $('bName').value.trim(), short: $('bShort').value.trim().toUpperCase(), claim: $('bClaim').value.trim(), logo: logoData,
       primary: HEX.test(p) ? p : '', accent: HEX.test(a) ? a : '', contact: $('bContact').value.trim(), booking: $('bBooking').value.trim() };
   }
+
+  // ---- Felder der Vorstellungsfolie ----
+  const VF_PT = 4, VF_ST = 3;
+  function buildIntroFields() {
+    const icons = Object.keys(VF_ICONS).map((k) => '<option value="' + k + '">' + VF_ICON_NAMES[k] + '</option>').join('');
+    let h = '';
+    for (let i = 0; i < VF_PT; i++) h += '<div class="row" style="flex-wrap:nowrap;margin-bottom:6px">' +
+      '<select class="input" id="bPi' + i + '" style="max-width:140px">' + icons + '</select>' +
+      '<input class="input" id="bPt' + i + '" maxlength="48" placeholder="z. B. Private Krankenversicherung"></div>';
+    $('bIntroPoints').innerHTML = h;
+    h = '';
+    for (let i = 0; i < VF_ST; i++) h += '<div class="row" style="flex-wrap:nowrap;margin-bottom:6px">' +
+      '<input class="input" id="bSn' + i + '" maxlength="16" placeholder="rund 750" style="max-width:140px">' +
+      '<input class="input" id="bSc' + i + '" maxlength="40" placeholder="betreute Kunden"></div>';
+    $('bIntroStats').innerHTML = h;
+    const ids = ['bIntroOn', 'bIntroEyebrow', 'bIntroTitle', 'bIntroAccent', 'bIntroText'];
+    for (let i = 0; i < VF_PT; i++) ids.push('bPi' + i, 'bPt' + i);
+    for (let i = 0; i < VF_ST; i++) ids.push('bSn' + i, 'bSc' + i);
+    ids.forEach((id) => { $(id).addEventListener('input', renderPreview); $(id).addEventListener('change', renderPreview); });
+  }
+  // Formular -> Zeilenform (wie in der Datenbank), fuer Vorschau und Speichern
+  function introFromForm() {
+    const pts = [], st = [];
+    for (let i = 0; i < VF_PT; i++) { const t = $('bPt' + i).value.trim(); if (t) pts.push({ i: $('bPi' + i).value, t: t }); }
+    for (let i = 0; i < VF_ST; i++) { const n = $('bSn' + i).value.trim(), c = $('bSc' + i).value.trim(); if (n || c) st.push({ n: n, c: c }); }
+    return { intro_on: $('bIntroOn').checked, photo: photoData, intro_eyebrow: $('bIntroEyebrow').value.trim(),
+      intro_title: $('bIntroTitle').value.trim(), intro_accent: $('bIntroAccent').value.trim(),
+      intro_text: $('bIntroText').value.trim(), intro_points: pts, intro_stats: st,
+      name: $('bName').value.trim(), short: $('bShort').value.trim(), logo: logoData,
+      primary_color: $('bPrimaryHex').value.trim(), accent_color: $('bAccentHex').value.trim() };
+  }
+  function fillIntroForm(row) {
+    row = row || {};
+    $('bIntroOn').checked = row.intro_on !== false;
+    $('bIntroEyebrow').value = row.intro_eyebrow || ''; $('bIntroTitle').value = row.intro_title || '';
+    $('bIntroAccent').value = row.intro_accent || ''; $('bIntroText').value = row.intro_text || '';
+    photoData = row.photo || '';
+    const pts = row.intro_points || [], st = row.intro_stats || [];
+    for (let i = 0; i < VF_PT; i++) { $('bPi' + i).value = (pts[i] && pts[i].i) || 'chart'; $('bPt' + i).value = (pts[i] && pts[i].t) || ''; }
+    for (let i = 0; i < VF_ST; i++) { $('bSn' + i).value = (st[i] && st[i].n) || ''; $('bSc' + i).value = (st[i] && st[i].c) || ''; }
+  }
+  function renderIntroPreview() {
+    $('vfPrev').innerHTML = vfHtml(introData(introFromForm()));
+    const p = $('bPhotoPrev'); p.innerHTML = photoData ? '' : '–';
+    if (photoData) { const i = new Image(); i.src = photoData; p.appendChild(i); }
+    $('bPhotoDel').hidden = !photoData;
+  }
   function renderPreview() {
     const b = formBrand(), p = b.primary || '#1a2e4a', a = b.accent || '#f5a623', pv = $('pv');
     pv.style.setProperty('--p', p); pv.style.setProperty('--a', a);
@@ -1155,6 +1321,7 @@
     $('pvFoot').textContent = 'Modellrechnung' + (b.name ? ' · ' + b.name : '') + (b.contact ? ' · ' + b.contact : '');
     const lp = $('bLogoPrev'); lp.innerHTML = b.logo ? '' : '–'; if (b.logo) { const i = new Image(); i.src = b.logo; lp.appendChild(i); }
     $('bLogoDel').hidden = !b.logo;
+    renderIntroPreview();
   }
   function fillBrandForm(row) {
     row = row || {};
@@ -1162,6 +1329,7 @@
     $('bContact').value = row.contact || ''; $('bBooking').value = row.booking || ''; logoData = row.logo || '';
     $('bPrimaryHex').value = row.primary_color || ''; $('bAccentHex').value = row.accent_color || '';
     $('bPrimary').value = row.primary_color || '#1a2e4a'; $('bAccent').value = (row.accent_color || '#f5a623').toLowerCase();
+    fillIntroForm(row);
     renderPreview();
   }
   async function openBrandEditor(email) {
@@ -1182,6 +1350,7 @@
     fillBrandForm(data);
     if (!data) flash('brandMsg', brandFor === me.email && isAdmin ? 'Noch kein eigenes Branding: Die Rechner zeigen den Standard (' + (C.BRAND_NAME || '') + ').' : 'Noch kein Branding hinterlegt: Die Rechner erscheinen neutral, ohne Logo und Firmennamen.', 'info');
   }
+  buildIntroFields();
   $('brandWho').addEventListener('change', () => { location.hash = $('brandWho').value === me.email ? '#branding' : '#branding/' + encodeURIComponent($('brandWho').value); });
   ['bName', 'bShort', 'bClaim', 'bContact', 'bBooking'].forEach((id) => $(id).addEventListener('input', renderPreview));
   [['bPrimary', 'bPrimaryHex'], ['bAccent', 'bAccentHex']].forEach(([c, h]) => {
@@ -1209,20 +1378,60 @@
       logoData = url; renderPreview();
     } catch (e) { flash('brandMsg', 'Das Logo konnte nicht gelesen werden.', 'err'); }
   });
+  $('bPhotoPick').addEventListener('click', () => $('bPhotoFile').click());
+  $('bPhotoDel').addEventListener('click', () => { photoData = ''; renderPreview(); });
+  $('bPhotoFile').addEventListener('change', async () => {
+    const file = $('bPhotoFile').files[0]; $('bPhotoFile').value = ''; if (!file) return;
+    try {
+      const url = await new Promise((res, rej) => {
+        const r = new FileReader(); r.onerror = rej;
+        r.onload = () => {
+          const img = new Image(); img.onerror = rej;
+          img.onload = () => {
+            const m = 900, k = Math.min(1, m / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            let out = cv.toDataURL('image/jpeg', 0.82);
+            if (out.length > 560000) out = cv.toDataURL('image/jpeg', 0.6);
+            res(out);
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+      if (url.length > 560000) { flash('brandMsg', 'Das Foto ist zu groß. Bitte ein kleineres Bild verwenden.', 'err'); return; }
+      photoData = url; renderPreview();
+    } catch (e) { flash('brandMsg', 'Das Foto konnte nicht gelesen werden.', 'err'); }
+  });
   $('bReset').addEventListener('click', () => { fillBrandForm(null); flash('brandMsg', 'Felder geleert. Erst mit „Branding speichern“ wird es übernommen.', 'info'); });
   $('fBrand').addEventListener('submit', async (e) => {
     e.preventDefault();
     const b = formBrand();
     if (b.booking && !/^https:\/\/\S+$/.test(b.booking)) { flash('brandMsg', 'Der Buchungslink muss mit https:// beginnen.', 'err'); return; }
     if (($('bPrimaryHex').value.trim() && !b.primary) || ($('bAccentHex').value.trim() && !b.accent)) { flash('brandMsg', 'Farben bitte als Hex-Wert angeben, z. B. #1a2e4a.', 'err'); return; }
+    const vf = introFromForm();
     const row = { email: brandFor, name: b.name || null, short: b.short || null, claim: b.claim || null, logo: b.logo || null,
-      primary_color: b.primary || null, accent_color: b.accent || null, contact: b.contact || null, booking: b.booking || null, updated_at: new Date().toISOString() };
+      primary_color: b.primary || null, accent_color: b.accent || null, contact: b.contact || null, booking: b.booking || null,
+      photo: vf.photo || null, intro_on: vf.intro_on, intro_eyebrow: vf.intro_eyebrow || null, intro_title: vf.intro_title || null,
+      intro_accent: vf.intro_accent || null, intro_text: vf.intro_text || null, intro_points: vf.intro_points, intro_stats: vf.intro_stats,
+      updated_at: new Date().toISOString() };
     $('bSave').disabled = true;
-    const { error } = await sb.from('brandings').upsert(row, { onConflict: 'email' });
+    let { error } = await sb.from('brandings').upsert(row, { onConflict: 'email' });
+    // Solange partner/setup-vorstellung.sql noch nicht eingespielt ist: Branding trotzdem speichern
+    if (error && /column|spalte/i.test(error.message || '')) {
+      const base = { email: row.email, name: row.name, short: row.short, claim: row.claim, logo: row.logo,
+        primary_color: row.primary_color, accent_color: row.accent_color, contact: row.contact, booking: row.booking, updated_at: row.updated_at };
+      const r2 = await sb.from('brandings').upsert(base, { onConflict: 'email' });
+      $('bSave').disabled = false;
+      if (r2.error) { flash('brandMsg', 'Speichern fehlgeschlagen: ' + r2.error.message, 'err'); return; }
+      if (brandFor === (me.email || '').toLowerCase()) myBrand = base;
+      flash('brandMsg', 'Branding gespeichert. Die Vorstellungsfolie braucht noch das Datenbank-Update (partner/setup-vorstellung.sql im Supabase-SQL-Editor ausführen).', 'info');
+      return;
+    }
     $('bSave').disabled = false;
     if (error) { flash('brandMsg', 'Speichern fehlgeschlagen: ' + error.message, 'err'); return; }
     if (brandFor === (me.email || '').toLowerCase()) myBrand = row;
-    flash('brandMsg', 'Gespeichert. Alle Rechner erscheinen ab sofort mit diesem Branding.', 'ok');
+    flash('brandMsg', 'Gespeichert. Rechner und Vorstellungsfolie erscheinen ab sofort so.', 'ok');
   });
   $('bTest').addEventListener('click', () => {
     const c = calcs.find((x) => x.slug === $('bTestCalc').value); if (!c) return;
