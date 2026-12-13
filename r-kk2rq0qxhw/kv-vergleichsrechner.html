@@ -402,9 +402,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   <h1>GKV oder <em>PKV</em>.</h1>
 
   <div class="facts">
-    <div class="fact"><b id="fPkv">—</b><span>Ihre Annahme für die PKV, pro Jahr.<br>Historisch: <b>3,4 %</b> (2006–2026, WIP)</span></div>
-    <div class="fact"><b id="fGkv">—</b><span id="fGkvSub">Ihre Annahme für die GKV, pro Jahr.<br>Historisch: <b>3,9 %</b> (gleicher Zeitraum)</span></div>
-    <div class="fact"><b id="fZb">—</b><span id="fZbSub">Zusatzbeitrag am Ende der Laufzeit.<br>Heute: <b>2,9 %</b> Rechengröße, tatsächlich 3,13 %</span></div>
+    <div class="fact"><b id="fPkv">—</b><span>Ihre Annahme für die PKV, pro Jahr.<br>Historisch: <b>5,1 %</b> (2017–2027, WIP)</span></div>
+    <div class="fact"><b id="fGkv">—</b><span id="fGkvSub">Ihre Annahme für die GKV, pro Jahr.<br>Historisch: <b>5,3 %</b> (gleicher Zeitraum)</span></div>
+    <div class="fact"><b id="fZb">—</b><span id="fZbSub">Zusatzbeitrag am Ende der Laufzeit.<br>2027: <b>2,9 %</b> Rechengröße, tatsächlich <b>3,13 %</b></span></div>
     <div class="fact"><b id="fBbg">—</b><span id="fBbgSub">Bemessungsgrenze bei Renteneintritt.<br>Heute: <b>6.375 €</b> im Monat</span></div>
     <div class="fact"><b id="fKipp">—</b><span id="fKippSub">Kipppunkt: ab dieser jährlichen PKV-Steigerung kostet die PKV über die ganze Laufzeit mehr als die GKV.</span></div>
   </div>
@@ -447,20 +447,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <button type="button" id="btnGkvP" aria-pressed="true">Eine Rate</button>
           <button type="button" id="btnGkvD" aria-pressed="false">Aufgeschlüsselt</button>
         </div>
-        <div class="f"><label for="zusatz">Zusatzbeitrag Ihrer Kasse <span class="hint">%</span></label><input type="number" id="zusatz" value="3.1" step="0.01"></div>
-        <div class="f" id="rowGkvG"><label for="gkvG">Beitragsanstieg GKV <span class="hint">% / Jahr — Satz, Grenze und Einkommen zusammen</span></label><input type="number" id="gkvG" value="4.5" step="0.1"></div>
+        <div class="f"><label for="zusatz">Zusatzbeitrag Ihrer Kasse <span class="hint">%</span></label><input type="number" id="zusatz" value="3.13" step="0.01"></div>
+        <div class="f" id="rowGkvG"><label for="gkvG">Beitragsanstieg GKV <span class="hint">% / Jahr — Satz, Grenze und Einkommen zusammen</span></label><input type="number" id="gkvG" value="5.3" step="0.1"></div>
         <div class="f" id="rowZbStep"><label for="zbStep">Anstieg Zusatzbeitrag <span class="hint">%-Punkte / Jahr</span></label><input type="number" id="zbStep" value="0.25" step="0.05"></div>
         <div class="f" id="rowZbCap"><label for="zbCap">Obergrenze Zusatzbeitrag <span class="hint">%</span></label><input type="number" id="zbCap" value="6" step="0.5"></div>
         <div class="f"><label for="bbg">Beitragsbemessungsgrenze KV <span class="hint">€ / Monat, heute</span></label><input type="number" id="bbg" value="6375" step="12.5"></div>
         <div class="f"><label for="bbgP">Beitragsbemessungsgrenze Pflege <span class="hint">€ / Monat — 2027 niedriger als in der KV</span></label><input type="number" id="bbgP" value="6075" step="12.5"></div>
-        <div class="f"><label for="bbgG">Anstieg der Bemessungsgrenze <span class="hint">% / Jahr — historisch 2,5; deckelt auch den AG-Zuschuss</span></label><input type="number" id="bbgG" value="2.5" step="0.25"></div>
+        <div class="f"><label for="bbgG">Anstieg der Bemessungsgrenze <span class="hint">% / Jahr — historisch 2,8; deckelt auch den AG-Zuschuss</span></label><input type="number" id="bbgG" value="2.8" step="0.25"></div>
       </fieldset>
 
       <fieldset>
         <legend>PKV-Angebot</legend>
         <div class="f"><label for="pkvBase">Beitrag für Sie <span class="hint">€ / Monat, Kranken</span></label><input type="number" id="pkvBase" value="620" step="10"></div>
         <div class="f"><label for="pkvPflege">Pflegepflichtvers. gesamt <span class="hint">€ / Monat</span></label><input type="number" id="pkvPflege" value="95" step="5"></div>
-        <div class="f"><label for="pkvG">Beitragsanstieg PKV <span class="hint">% / Jahr</span></label><input type="number" id="pkvG" value="3.6" step="0.1"></div>        <div class="row-check"><input type="checkbox" id="jumps" checked><label for="jumps">Sprunghaft anpassen (alle 3 Jahre statt jährlich glatt)</label></div>
+        <div class="f"><label for="pkvG">Beitragsanstieg PKV <span class="hint">% / Jahr</span></label><input type="number" id="pkvG" value="5.1" step="0.1"></div>        <div class="row-check"><input type="checkbox" id="jumps" checked><label for="jumps">Sprunghaft anpassen (alle 3 Jahre statt jährlich glatt)</label></div>
         <div class="f"><label for="entlast">Beitragsentlastung ab Rente <span class="hint">€ / Monat</span></label><input type="number" id="entlast" value="150" step="25"></div>
       </fieldset>
 
@@ -483,6 +483,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
       <fieldset>
         <legend>Rentenphase</legend>
+        <div class="row-check"><input type="checkbox" id="kvdr" checked><label for="kvdr">Krankenversicherung der Rentner (KVdR) <span class="hint">9/10 der zweiten Hälfte des Erwerbslebens gesetzlich versichert</span></label></div>
+        <div class="f" id="rowWeitere"><label for="weitere">Weitere Einkünfte im Alter <span class="hint">€ / Monat — Miete, Kapital, private Renten; ohne KVdR beitragspflichtig</span></label><input type="number" id="weitere" value="800" step="100"></div>
         <div class="f"><label for="retire">Renteneintritt <span class="hint">Alter</span></label><input type="number" id="retire" value="67" min="60" max="75"></div>
         <div class="f"><label for="rente">Gesetzliche Rente <span class="hint">€ / Monat, heutig</span></label><input type="number" id="rente" value="2400" step="100"></div>
         <div class="f"><label for="betrieb">Betriebsrente / Versorgung <span class="hint">€ / Monat, heutig</span></label><input type="number" id="betrieb" value="600" step="50"></div>
@@ -554,7 +556,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         </div>
       </div>
 
-      <p class="foot">Rechengrößen 2027: Beitragssatz 14,6 %, durchschnittlicher Zusatzbeitrag 2,9 %, Bemessungsgrenze 6.375 €/Monat in der KV und 6.075 €/Monat in der Pflege, Pflege 3,6 % bzw. 4,2 % für Kinderlose. Rentenphase mit KVdR. Alle Prognosen sind Fortschreibungen Ihrer Annahmen, keine Zusagen und keine Beratung.</p>
+      <p class="foot">Rechengrößen 2027: Beitragssatz 14,6 %, durchschnittlicher Zusatzbeitrag 2,9 %, Bemessungsgrenze 6.375 €/Monat in der KV und 6.075 €/Monat in der Pflege, Pflege 3,6 % bzw. 4,2 % für Kinderlose. In der Rentenphase wahlweise mit KVdR oder als freiwillig Versicherter, dann auch auf Miet- und Kapitaleinkünfte. Alle Prognosen sind Fortschreibungen Ihrer Annahmen, keine Zusagen und keine Beratung.</p>
     </div>
   </div>
 </div>
@@ -661,6 +663,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     $('rowQ2').style.display = ev ? 'none' : '';
     $('rowStop').style.display = $('breStop').checked ? '' : 'none';
     $('rowSpouse').style.display = $('spouse').checked ? '' : 'none';
+    $('rowWeitere').style.display = $('kvdr').checked ? 'none' : '';
     var pa = state.gkvMode === 'pauschal';
     $('btnGkvD').setAttribute('aria-pressed', !pa);
     $('btnGkvP').setAttribute('aria-pressed', pa);
@@ -717,6 +720,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     var beiAkt = num('beiAkt'), beiRuhe = num('beiRuhe');
     var beiFaktor = (beamter && beiAkt < 100 && beiRuhe < 100) ? (100-beiRuhe)/(100-beiAkt) : 1;
     var taxOn = $('taxOn').checked, taxA = num('taxA'), taxR = num('taxR'), taxBasis = num('taxBasis');
+    var kvdr = $('kvdr').checked, weitere0 = num('weitere');
     var pot = 0, potIn = 0;
 
     var rows = [], cumG = 0, cumP = 0, cumPG = 0, zuschlagDropped = false;
@@ -821,7 +825,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
         var vb = Math.max(0, gBetrieb - gFrei);
         // KVdR: Beitrag nur auf Rente und Versorgungsbezüge. Miet- und
         // Kapitaleinkünfte bleiben beitragsfrei.
-        var gkvRoh = gRente + vb;
+        // Ohne KVdR ist der Rentner freiwillig versichert: dann zählen auch Miet-,
+        // Kapital- und private Renteneinkünfte, und es gilt die Mindestbemessung.
+        var weitere = kvdr ? 0 : weitere0 * Math.pow(1+infl, pausch ? 0 : t);
+        var gkvRoh = gRente + vb + weitere;
+        if (!kvdr) gkvRoh = Math.max(gkvRoh, MIN_BASE*Math.pow(1+bbgG, pausch ? 0 : t));
         var gkvBase = Math.min(gkvRoh, gBbg), pflBase = Math.min(gkvRoh, gBbgP);
         if (beamter){
           // Pension: kein Zuschuss der Rentenversicherung, voller ermäßigter Satz
@@ -1200,7 +1208,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     $('fGkvSub').innerHTML = (state.gkvMode === 'pauschal'
         ? 'Ihre pauschale Annahme, bis Alter '+rows[endIdx].age+'.'
         : 'Effektiv aus Satz, Grenze und Einkommen, bis Alter '+rows[endIdx].age+'.')+
-      '<br>Historisch: <b>3,9 %</b> (2006–2026)';
+      '<br>Historisch: <b>5,3 %</b> (2017–2027)';
 
     var lastRow = rows[rows.length-1];
     $('fZb').textContent = pct(lastRow.zbJahr);
