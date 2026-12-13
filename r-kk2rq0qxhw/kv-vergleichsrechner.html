@@ -406,6 +406,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <div class="fact"><b id="fGkv">—</b><span id="fGkvSub">Ihre Annahme für die GKV, pro Jahr.<br>Historisch: <b>3,9 %</b> (gleicher Zeitraum)</span></div>
     <div class="fact"><b id="fZb">—</b><span id="fZbSub">Zusatzbeitrag am Ende der Laufzeit.<br>Heute: <b>2,9 %</b> Rechengröße, tatsächlich 3,13 %</span></div>
     <div class="fact"><b id="fBbg">—</b><span id="fBbgSub">Bemessungsgrenze bei Renteneintritt.<br>Heute: <b>6.375 €</b> im Monat</span></div>
+    <div class="fact"><b id="fKipp">—</b><span id="fKippSub">Kipppunkt: ab dieser jährlichen PKV-Steigerung kostet die PKV über die ganze Laufzeit mehr als die GKV.</span></div>
   </div>
 
   <div class="cols">
@@ -418,7 +419,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="seg" role="group" aria-label="Erwerbsstatus">
           <button type="button" id="btnAng" aria-pressed="true">Angestellt</button>
           <button type="button" id="btnSelb" aria-pressed="false">Selbstständig</button>
+          <button type="button" id="btnBei" aria-pressed="false">Beamter</button>
         </div>
+        <div class="f" id="rowBeiAkt"><label for="beiAkt">Beihilfesatz aktiv <span class="hint">%</span></label><input type="number" id="beiAkt" value="50" step="5" min="0" max="90"></div>
+        <div class="f" id="rowBeiRuhe"><label for="beiRuhe">Beihilfesatz im Ruhestand <span class="hint">% — meist 70</span></label><input type="number" id="beiRuhe" value="70" step="5" min="0" max="90"></div>
+        <div class="row-check" id="rowBeiPausch"><input type="checkbox" id="beiPausch"><label for="beiPausch">Pauschale Beihilfe <span class="hint">Zuschuss zum GKV-Beitrag, z. B. in Niedersachsen</span></label></div>
+        <p class="hint" id="rowBeiNote" style="margin:-4px 0 12px;font-size:12px;line-height:1.5">Die PKV-Beiträge unten bitte als Restkostentarif eintragen, also nur für den Anteil, den die Beihilfe nicht übernimmt.</p>
         <div class="f"><label for="age">Alter heute</label><input type="number" id="age" value="34" min="18" max="64"></div>
         <div class="f"><label for="income">Bruttoeinkommen <span class="hint">€ / Monat</span></label><input type="number" id="income" value="7000" step="100"></div>
         <div class="f"><label for="growth">Einkommenswachstum <span class="hint">% / Jahr</span></label><input type="number" id="growth" value="2.5" step="0.1"></div>
@@ -489,6 +495,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="row-check" id="rowSteuer"><input type="checkbox" id="steuerOn" checked><label for="steuerOn">Abgeltungsteuer auf Erträge <span class="hint">26,375 % inkl. Soli</span></label></div>
         <div class="row-check"><input type="checkbox" id="basisOn"><label for="basisOn">Auf Basistarif ausweichen <span class="hint">deckelt den PKV-Beitrag auf den GKV-Höchstbeitrag</span></label></div>
         <div class="f" id="rowBasisAge"><label for="basisAge">Wechsel in den Basistarif <span class="hint">ab Alter</span></label><input type="number" id="basisAge" value="70" min="21" max="95"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Steuer</legend>
+        <div class="row-check"><input type="checkbox" id="taxOn"><label for="taxOn">Netto nach Steuer rechnen <span class="hint">Beiträge zur Basisabsicherung sind Sonderausgaben</span></label></div>
+        <div class="f" id="rowTaxA"><label for="taxA">Grenzsteuersatz heute <span class="hint">% — inkl. Soli und ggf. Kirchensteuer</span></label><input type="number" id="taxA" value="42" step="1" min="0" max="50"></div>
+        <div class="f" id="rowTaxR"><label for="taxR">Grenzsteuersatz im Ruhestand <span class="hint">%</span></label><input type="number" id="taxR" value="25" step="1" min="0" max="50"></div>
+        <div class="f" id="rowTaxB"><label for="taxBasis">Absetzbarer Anteil der PKV <span class="hint">% — Basisabsicherung laut Versicherer</span></label><input type="number" id="taxBasis" value="85" step="1" min="0" max="100"></div>
       </fieldset>
 
       <fieldset>
@@ -595,7 +609,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     });
   }
 
-  var state = { employed:true, view:'month', breMode:'event', gkvMode:'pauschal' };
+  var state = { employed:true, status:'ang', view:'month', breMode:'event', gkvMode:'pauschal' };
 
   // ---- Segmented controls -------------------------------------------------
   function seg(a,b,key,va,vb,live){
@@ -606,14 +620,31 @@ button, input, select, textarea { font: inherit; color: inherit; }
     $(a).addEventListener('click',function(){ set(va); });
     $(b).addEventListener('click',function(){ set(vb); });
   }
-  seg('btnAng','btnSelb','employed',true,false,false);
+  function segStatus(){
+    [['btnAng','ang'],['btnSelb','selb'],['btnBei','bei']].forEach(function(p){
+      $(p[0]).addEventListener('click', function(){
+        state.status = p[1]; state.employed = (p[1] === 'ang'); sync(); markDirty();
+      });
+    });
+  }
+  segStatus();
   seg('tMonth','tCum','view','month','cum',true);
   seg('btnBreE','btnBreS','breMode','event','smooth',false);
   seg('btnGkvP','btnGkvD','gkvMode','pauschal','detail',false);
   $('tPot').addEventListener('click', function(){ state.view='pot'; sync(); render(); });
   function sync(){
-    $('btnAng').setAttribute('aria-pressed', state.employed);
-    $('btnSelb').setAttribute('aria-pressed', !state.employed);
+    $('btnAng').setAttribute('aria-pressed', state.status === 'ang');
+    $('btnSelb').setAttribute('aria-pressed', state.status === 'selb');
+    $('btnBei').setAttribute('aria-pressed', state.status === 'bei');
+    var bei = state.status === 'bei';
+    $('rowBeiAkt').style.display = bei ? '' : 'none';
+    $('rowBeiRuhe').style.display = bei ? '' : 'none';
+    $('rowBeiPausch').style.display = bei ? '' : 'none';
+    $('rowBeiNote').style.display = bei ? '' : 'none';
+    var tx = $('taxOn').checked;
+    $('rowTaxA').style.display = tx ? '' : 'none';
+    $('rowTaxR').style.display = tx ? '' : 'none';
+    $('rowTaxB').style.display = tx ? '' : 'none';
     $('tMonth').setAttribute('aria-pressed', state.view==='month');
     $('tCum').setAttribute('aria-pressed', state.view==='cum');
     $('tPot').setAttribute('aria-pressed', state.view==='pot');
@@ -640,6 +671,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
   // ---- Modell -------------------------------------------------------------
   var ALLG = 14.6;         // allgemeiner Beitragssatz GKV
+  var ERM  = 14.0;         // ermäßigter Satz ohne Krankengeldanspruch (Beamte)
   var PFL_KIND = 3.6;      // Pflege mit Kind
   var PFL_KINDERLOS = 4.2; // Pflege kinderlos
   var AVG_ZB_START = 2.9;  // durchschnittlicher Zusatzbeitrag (Rechengröße für AG-Zuschuss)
@@ -680,6 +712,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
     var investOn = $('investOn').checked, rend = num('rendite')/100;
     var steuerOn = $('steuerOn').checked;
     var basisOn = $('basisOn').checked, basisAge = num('basisAge');
+    var beamter = state.status === 'bei';
+    var beiPausch = beamter && $('beiPausch').checked;
+    var beiAkt = num('beiAkt'), beiRuhe = num('beiRuhe');
+    var beiFaktor = (beamter && beiAkt < 100 && beiRuhe < 100) ? (100-beiRuhe)/(100-beiAkt) : 1;
+    var taxOn = $('taxOn').checked, taxA = num('taxA'), taxR = num('taxR'), taxBasis = num('taxBasis');
     var pot = 0, potIn = 0;
 
     var rows = [], cumG = 0, cumP = 0, cumPG = 0, zuschlagDropped = false;
@@ -723,20 +760,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
       // Notausgang Basistarif: der Beitrag je erwachsener Person ist auf den
       // GKV-Höchstbeitrag gedeckelt. Kinderbeiträge bleiben davon unberührt.
-      var hoechst = bbg*(ALLG+avgZb)/100;
+      var hoechst = bbg*(ALLG+avgZb)/100/(beamter ? 2 : 1);
       var gedeckelt = false;
       if (basisOn && age >= basisAge){
         var capped = Math.min(pkvSelf, hoechst) + kidSum + (spouse ? Math.min(pkvSp, hoechst) : 0);
         if (capped < pkvKV - 0.5) gedeckelt = true;
         pkvKV = capped;
       }
+      if (beamter && retired) pkvKV *= beiFaktor;   // höherer Beihilfesatz, kleinerer Restkostentarif
       if (retired) pkvKV = Math.max(pkvKV - entlast*Math.pow(1+infl, t), pkvSelf*0.35);
 
       // --- Bezugsgrößen ---------------------------------------------------
       var rente = rente0 * Math.pow(1+g*0.7, t);       // Renten steigen etwas langsamer
       var betrieb = betrieb0 * Math.pow(1+infl, t);
 
-      var gkv, pkv;
+      var gkv, pkv, gkvKVt = 0, gkvPfT = 0, pkvPfT = 0;
 
       // Im Pauschalmodus rechnet die GKV-Seite mit den heutigen Größen und
       // wird am Ende mit einer einzigen Rate hochskaliert.
@@ -752,19 +790,32 @@ button, input, select, textarea { font: inherit; color: inherit; }
       if (!retired){
         // ---------------- Erwerbsphase ----------------
         // KV und Pflege haben seit 2027 unterschiedliche Bemessungsgrenzen
-        var roh = state.employed ? gIncome
+        var roh = (state.employed || beamter) ? gIncome
                                  : Math.max(gIncome, MIN_BASE*Math.pow(1+bbgG,pausch?0:t));
         var base = Math.min(roh, gBbg), baseP = Math.min(roh, gBbgP);
-        if (state.employed){
+        if (beamter){
+          // Ermäßigter Satz ohne Krankengeld, kein Arbeitgeberanteil.
+          // Die pauschale Beihilfe übernimmt die Hälfte des GKV-Beitrags.
+          var q = beiPausch ? 0.5 : 1;
+          gkvKVt = base*(ERM+gZb)/100*q;
+          gkvPfT = baseP*Math.max(0, pflGesamt - pflAbschlag)/100*q;
+          pkvPfT = pkvPfl;
+          pkv = pkvKV + pkvPfl;
+        } else if (state.employed){
           var pflAN = pflGesamt/2 + (hasKids ? -pflAbschlag : 0.6);
-          gkv = base*(ALLG+gZb)/200 + baseP*pflAN/100;
+          gkvKVt = base*(ALLG+gZb)/200;
+          gkvPfT = baseP*pflAN/100;
           var maxZ  = bbg*(ALLG+avgZb)/200;
           var maxZP = bbgP*PFL_KIND/200;
-          pkv = (pkvKV - Math.min(pkvKV/2, maxZ)) + (pkvPfl - Math.min(pkvPfl/2, maxZP));
+          pkvPfT = pkvPfl - Math.min(pkvPfl/2, maxZP);
+          pkv = (pkvKV - Math.min(pkvKV/2, maxZ)) + pkvPfT;
         } else {
-          gkv = base*(ALLG+gZb)/100 + baseP*Math.max(0, pflGesamt - pflAbschlag)/100;
+          gkvKVt = base*(ALLG+gZb)/100;
+          gkvPfT = baseP*Math.max(0, pflGesamt - pflAbschlag)/100;
+          pkvPfT = pkvPfl;
           pkv = pkvKV + pkvPfl;
         }
+        gkv = gkvKVt + gkvPfT;
       } else {
         // ---------------- Rentenphase ----------------
         var vb = Math.max(0, gBetrieb - gFrei);
@@ -772,16 +823,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
         // Kapitaleinkünfte bleiben beitragsfrei.
         var gkvRoh = gRente + vb;
         var gkvBase = Math.min(gkvRoh, gBbg), pflBase = Math.min(gkvRoh, gBbgP);
-        var renteAnteil = Math.min(gRente, gkvBase);
-        var restAnteil = Math.max(0, gkvBase - renteAnteil);
-        gkv = renteAnteil*(ALLG+gZb)/200          // Hälfte trägt die Rentenversicherung
-            + restAnteil*(ALLG+gZb)/100           // Versorgungsbezüge & sonstige Einkünfte voll
-            + pflBase*pflGesamt/100;               // Pflege trägt der Rentner allein
-        var drv = Math.min(rente*(7.3+avgZb/2)/100, pkvKV/2);
-        pkv = (pkvKV - drv) + pkvPfl;
+        if (beamter){
+          // Pension: kein Zuschuss der Rentenversicherung, voller ermäßigter Satz
+          var q2 = beiPausch ? 0.5 : 1;
+          gkvKVt = gkvBase*(ERM+gZb)/100*q2;
+          gkvPfT = pflBase*pflGesamt/100*q2;
+          pkvPfT = pkvPfl;
+          pkv = pkvKV + pkvPfl;
+        } else {
+          var renteAnteil = Math.min(gRente, gkvBase);
+          var restAnteil = Math.max(0, gkvBase - renteAnteil);
+          gkvKVt = renteAnteil*(ALLG+gZb)/200     // Hälfte trägt die Rentenversicherung
+                 + restAnteil*(ALLG+gZb)/100;     // Versorgungsbezüge & sonstige Einkünfte voll
+          gkvPfT = pflBase*pflGesamt/100;         // Pflege trägt der Rentner allein
+          var drv = Math.min(rente*(7.3+avgZb/2)/100, pkvKV/2);
+          pkvPfT = pkvPfl;
+          pkv = (pkvKV - drv) + pkvPfl;
+        }
+        gkv = gkvKVt + gkvPfT;
       }
 
-      gkv *= gScale;
+      gkv *= gScale; gkvKVt *= gScale; gkvPfT *= gScale;
 
       // --- Beitragsrückerstattung -----------------------------------------
       // Ausgezahlt wird auf den eigenen Tarifbeitrag; der Arbeitgeber ist daran
@@ -810,6 +872,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
       // Ab der Rente wird nur noch entnommen, wenn die PKV teurer geworden ist.
       // Das Depot wird nur bis zum Renteneintritt aufgebaut. Was danach damit
       // geschieht, ist eine Entnahmefrage und nicht Teil dieses Vergleichs.
+      // --- Steuer: Beiträge zur Basisabsicherung sind Sonderausgaben --------
+      // GKV: Kürzung um 4 % wegen des Krankengeldanspruchs (entfällt beim
+      // ermäßigten Satz). PKV: nur der vom Versicherer bescheinigte Basisanteil,
+      // die Pflegeversicherung dagegen voll.
+      var taxSave = 0, taxSaveG = 0;
+      if (taxOn){
+        var tRate = (retired ? taxR : taxA)/100;
+        taxSaveG = (gkvKVt*(beamter ? 1 : 0.96) + gkvPfT) * tRate;
+        taxSave  = (Math.max(0, pkv - pkvPfT)*taxBasis/100 + pkvPfT) * tRate;
+        gkv = Math.max(0, gkv - taxSaveG);
+        pkv = Math.max(0, pkv - taxSave);
+      }
+
       var potGain = 0, potFlow = 0;
       if (investOn && !retired){
         potGain = pot > 0 ? pot*rend*(steuerOn ? 1-0.26375 : 1) : pot*rend;
@@ -1035,6 +1110,35 @@ button, input, select, textarea { font: inherit; color: inherit; }
     });
   })();
 
+  function pctFmt(v){ return new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v)+' %'; }
+
+  // ---- Kipppunkt ----------------------------------------------------------
+  // Gesucht ist die jährliche PKV-Steigerung, bei der die kumulierten Kosten
+  // beider Seiten am Ende der Laufzeit gleich hoch sind. Dafür wird das Modell
+  // mehrfach mit veränderter Steigerungsrate durchgerechnet (Intervallhalbierung).
+  function kipppunkt(){
+    var el = $('pkvG'), alt = el.value, lo = 0, hi = 20, out = null;
+    function diff(x){
+      el.value = x; var r = compute();
+      if (!r.length) return 0;
+      var l = r[r.length-1];
+      return l.cumP - l.cumG;
+    }
+    try {
+      if (diff(lo) > 0) out = 'immer';
+      else if (diff(hi) < 0) out = 'nie';
+      else {
+        for (var i = 0; i < 36; i++){
+          var mid = (lo + hi)/2;
+          if (diff(mid) < 0) lo = mid; else hi = mid;
+        }
+        out = (lo + hi)/2;
+      }
+    } catch (e) { out = null; }
+    el.value = alt;
+    return out;
+  }
+
   // ---- Render -------------------------------------------------------------
   function render(){
     var rows = compute();
@@ -1057,6 +1161,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
     var d2 = atRetire.pkv - atRetire.gkv;
     kpi(2, euro(atRetire.pkv) + ' PKV',
         'GKV: <b>'+euro(atRetire.gkv)+'</b> im Alter '+atRetire.age+' — ' + (d2<0 ? euro(-d2)+' günstiger' : euro(d2)+' teurer'), d2);
+
+    var kipp = kipppunkt();
+    if (kipp === 'immer'){
+      $('fKipp').textContent = '—';
+      $('fKippSub').innerHTML = 'Kein Kipppunkt: Die PKV liegt hier über die Laufzeit auch dann über der GKV, wenn ihr Beitrag nie steigt.';
+    } else if (kipp === 'nie'){
+      $('fKipp').textContent = 'über 20 %';
+      $('fKippSub').innerHTML = 'Selbst bei 20 % Steigerung pro Jahr bliebe die PKV über die Laufzeit günstiger.';
+    } else if (kipp === null){
+      $('fKipp').textContent = '—';
+      $('fKippSub').innerHTML = 'Kipppunkt konnte nicht bestimmt werden.';
+    } else {
+      $('fKipp').textContent = pctFmt(kipp) + ' p. a.';
+      $('fKippSub').innerHTML = 'Kipppunkt: Erst ab dieser jährlichen PKV-Steigerung kostet die PKV über die ganze Laufzeit mehr als die GKV.<br>Ihre Annahme: <b>'+pctFmt(num('pkvG'))+'</b>';
+    }
 
     var d3 = last.cumP - last.cumG;
     kpi(3, (d3<0 ? '−' : '+') + euroK(Math.abs(d3)),
@@ -1190,7 +1309,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   fields.forEach(function(el){
     defaults[el.id] = (el.type === 'checkbox') ? el.checked : el.value;
   });
-  var defaultState = { employed:state.employed, breMode:state.breMode };
+  var defaultState = { employed:state.employed, status:state.status, breMode:state.breMode };
   var dirty = false;
 
   function markDirty(){
@@ -1244,7 +1363,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     });
     $('kidList').innerHTML = '';
     KID_DEFAULTS.forEach(function(k){ addKidRow(k, true); });
-    state.employed = defaultState.employed;
+    state.employed = defaultState.employed; state.status = defaultState.status;
     state.breMode = defaultState.breMode;
     sync(); apply();
   });
