@@ -969,14 +969,28 @@
   const presMin = () => (hasIntro() ? 0 : 1);
 
   // ---------- Viewer ----------
+  // Der Inhalt kommt als Blob-URL in den Rahmen; srcdoc bleibt nur Rückfallebene,
+  // weil es in manchen Browsern im abgeschotteten iframe leer bleibt.
+  const frameUrls = {};
+  function fillFrame(id, html) {
+    const el = $(id);
+    if (!el) return;
+    if (frameUrls[id]) { URL.revokeObjectURL(frameUrls[id]); frameUrls[id] = null; }
+    el.removeAttribute('srcdoc');
+    if (!html) { el.removeAttribute('src'); return; }
+    try {
+      frameUrls[id] = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      el.src = frameUrls[id];
+    } catch (e) { el.srcdoc = html; }
+  }
   let viewFrom = '';
   async function openPres(d) {
     currentCalc = d; viewFrom = SECTIONS[secOf(d)].hash; $('bNewTab').hidden = !canDl(d); presHtml = ''; $('bPresHtml').hidden = true; show('vView'); $('viewTitle').textContent = d.title; flash('viewMsg', '');
-    $('frame').srcdoc = '<p style="font-family:sans-serif;color:#5a6a7e;padding:24px">Präsentation wird geladen …</p>';
+    fillFrame('frame', '<p style="font-family:sans-serif;color:#5a6a7e;padding:24px">Präsentation wird geladen …</p>');
     try {
       const html = presExtra(injectBrand(await (await fetchDoc(d)).text(), rbFromRow(myBrand, profile.role === 'admin')), await myVereine());
       if (currentCalc !== d) return;
-      $('frame').srcdoc = html;
+      fillFrame('frame', html);
       presHtml = html; $('bPresHtml').hidden = false;
       if (blobUrl) URL.revokeObjectURL(blobUrl);
       blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
@@ -985,17 +999,17 @@
   }
   async function openCalc(c) {
     currentCalc = c; viewFrom = ''; $('bNewTab').hidden = false; presHtml = ''; $('bPresHtml').hidden = true; show('vView'); $('viewTitle').textContent = c.title; flash('viewMsg', '');
-    $('frame').srcdoc = '<p style="font-family:sans-serif;color:#5a6a7e;padding:24px">Rechner wird geladen …</p>';
+    fillFrame('frame', '<p style="font-family:sans-serif;color:#5a6a7e;padding:24px">Rechner wird geladen …</p>');
     const { data, error } = await sb.storage.from('rechner').download(c.file_path);
     if (error || !data) { flash('viewMsg', 'Der Rechner konnte nicht geladen werden.', 'err'); return; }
     const html = injectBrand(await data.text(), testBrand !== undefined ? testBrand : rbFromRow(myBrand, profile.role === 'admin'));
     if (currentCalc !== c) return;
-    $('frame').srcdoc = html;
+    fillFrame('frame', html);
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     if (testBrand === undefined) { recent.unshift({ calculator_id: c.id, created_at: new Date().toISOString() }); sb.from('usage_events').insert({ user_id: me.id, calculator_id: c.id }).then(() => {}, () => {}); }
   }
-  function closeViewer() { currentCalc = null; $('frame').srcdoc = ''; stopPresent(); presHtml = ''; $('bPresHtml').hidden = true; }
+  function closeViewer() { currentCalc = null; fillFrame('frame', ''); stopPresent(); presHtml = ''; $('bPresHtml').hidden = true; }
   $('bClose').addEventListener('click', () => { location.hash = viewFrom ? viewFrom : testBrand !== undefined ? (brandFor && brandFor !== me.email ? '#branding/' + encodeURIComponent(brandFor) : '#branding') : ''; });
   $('bNewTab').addEventListener('click', () => { if (blobUrl) window.open(blobUrl, '_blank', 'noopener'); });
 
@@ -1194,13 +1208,13 @@
   function startPresentHtml() {
     if (!presHtml) return;
     openPresOverlay('html');
-    $('presFrame').srcdoc = presHtml;
+    fillFrame('presFrame', presHtml);
   }
   function stopPresent() {
     const p = $('pres'); if (!p || p.hidden) return;
     p.hidden = true;
     p.classList.remove('html');
-    $('presFrame').srcdoc = ''; $('presFrame').hidden = true;
+    fillFrame('presFrame', ''); $('presFrame').hidden = true;
     $('presCv').hidden = false; $('presUi').hidden = false;
     document.body.classList.remove('presenting');
     window.scrollTo(0, presScrollY);
