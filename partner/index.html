@@ -1265,7 +1265,19 @@
     const r = await sb.from('feedback_vereine').select('slug, name').eq('owner_email', (me.email || '').toLowerCase()).order('created_at');
     return r.error ? [] : (r.data || []);
   }
+  // Stift-Leiste der Praesentationen ergaenzen: Schwarz als Stiftfarbe,
+  // Gelb optisch als Marker kennzeichnen (es zeichnet dick und halbtransparent).
+  function penPatch(html) {
+    const BLACK = '<button class="swatch" data-col="#111111" style="background:#111111" title="Schwarz"></button>';
+    const WHITE = /<button[^>]*class="swatch"[^>]*data-col="#ffffff"[^>]*><\/button>/;
+    if (!WHITE.test(html)) return html;           // keine Stift-Leiste -> unveraendert lassen
+    if (html.indexOf('data-col="#111111"') >= 0) return html;   // schon ergaenzt
+    let out = html.replace(WHITE, (m) => BLACK + m);
+    const css = '<style>#pen .swatch[data-col="#f5d14e"]{border-radius:5px;width:32px}</style>';
+    return out.indexOf('</head>') >= 0 ? out.replace('</head>', css + '</head>') : css + out;
+  }
   function presExtra(html, vereine) {
+    html = penPatch(html);
     const tag = '<script>window.FEEDBACK_VEREINE=' + JSON.stringify(vereine || []).replace(/</g, '\\u003c') + ';' +
       'window.PARTNER_INTRO=' + JSON.stringify(introData() || null).replace(/</g, '\\u003c') + ';<\/script>';
     return html.indexOf('<!--RB-STANDARD-->') >= 0 ? html.replace('<!--RB-STANDARD-->', tag + '<!--RB-STANDARD-->') : tag + html;
