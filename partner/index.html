@@ -1273,6 +1273,9 @@
     if (!WHITE.test(html)) return html;           // keine Stift-Leiste -> unveraendert lassen
     if (html.indexOf('data-col="#111111"') >= 0) return html;   // schon ergaenzt
     let out = html.replace(WHITE, (m) => BLACK + m);
+    // Marker: Deckkraft runter. Die Praesentation zeichnet jeden Maus-Abschnitt
+    // einzeln, dadurch addiert sich die Transparenz und Gelb wird schnell deckend.
+    out = out.replace(/ctx\.globalAlpha\s*=[^;]*;/, "ctx.globalAlpha = inkMarker && !inkErase ? 0.15 : 1;");
     const css = '<style>#pen .swatch[data-col="#f5d14e"]{border-radius:5px;width:32px}</style>';
     return out.indexOf('</head>') >= 0 ? out.replace('</head>', css + '</head>') : css + out;
   }
