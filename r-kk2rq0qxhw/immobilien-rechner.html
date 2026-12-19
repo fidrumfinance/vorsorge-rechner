@@ -676,7 +676,7 @@ function compute(s){
   const depot=s.depotOn?n("depotBetrag"):0, dz=n("depotZins")/100, de=n("depotEntn")/100, SPB=joint?2000:1000;
   const depY=[];{let K=depot,cum=0;for(let y=1;y<=Math.max(30,n("horizon"));y++){const st=K,g=K>0?K*dz:0,tx=Math.max(0,g-SPB)*0.26375,E=Math.max(0,Math.min(depot*de,K+g-tx));K=K+g-tx-E;cum+=E;depY.push({y,start:st,g,tx,E,K,cum});}}
   const depGross=depY.length?depY[0].g:0, depTax=depY.length?depY[0].tx:0, depE1=depY.length?depY[0].E:0;
-  let cum=0,cumCF=-ek,cumR=0,afaEnd=null;const yrs=[];
+  let cum=0,cumCF=-ek,cumR=0,cumSt=0,afaEnd=null;const yrs=[];
   const H=Math.max(30,n("horizon"));
   for(let y=1;y<=H;y++){
     const f=fin[y-1];
@@ -694,9 +694,9 @@ function compute(s){
     const depNet=depot?depY[y-1].E:0, depCap=depot?depY[y-1].K:0;
     const cfVor=miete+depNet-f.rate-verw-rueck, cfNach=cfVor+stEff;
     const wert=KP*Math.pow(1+n("wert")/100,y), verm=wert-f.rs;
-    cumCF+=cfNach;cumR+=rueck;
+    cumCF+=cfNach;cumR+=rueck;cumSt+=stEff;
     const zus=n("zusBetrag")>0&&y<=n("zusDauer")?n("zusBetrag")*12:0;
-    yrs.push({y,sanY,moebY,subY,stMiete,depNet,depCap,tax1,mB,aus,miete,verw,rueck,zins:f.zins,tilg:f.tilg,rate:f.rate,rs:f.rs,afa:afaT,sonder:Math.min(sonder,afaT),stErg,stEff,cfVor,cfNach,wert,verm,cumCF,cumR,zus});
+    yrs.push({y,sanY,moebY,subY,stMiete,depNet,depCap,tax1,mB,aus,miete,verw,rueck,zins:f.zins,tilg:f.tilg,rate:f.rate,rs:f.rs,afa:afaT,sonder:Math.min(sonder,afaT),stErg,stEff,cfVor,cfNach,wert,verm,cumCF,cumR,cumSt,zus});
   }
   let vPos=null;for(const r of yrs){if(r.verm>0){vPos=r.y;break;}}
   const HZ=Math.min(Math.max(Math.round(n("horizon"))||10,1),30);
@@ -705,7 +705,8 @@ function compute(s){
   let irr=null;const paid=-cfs.slice(0,HZ).reduce((a,c)=>a+Math.min(c,0),0)-Math.min(cfs[HZ]-endV,0);
   if(paid>1&&npv(-0.99)*npv(10)<0){let lo=-0.99,hi=10;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(npv(lo)*npv(mid)<=0)hi=mid;else lo=mid;}irr=(lo+hi)/2;}
   const ownSum=ek+yrs.slice(0,HZ).reduce((a,r)=>a+Math.max(0,-(s.steuerOn?r.cfNach:r.cfVor)),0), inSum=yrs.slice(0,HZ).reduce((a,r)=>a+Math.max(0,(s.steuerOn?r.cfNach:r.cfVor)),0);
-  const REN={HZ,irr,ownSum,inSum,endV,gain:endV+inSum-ownSum,mult:ownSum>1?(endV+inSum)/ownSum:null};
+  const stSum=yrs.slice(0,HZ).reduce((a,r)=>a+r.stEff,0), stSumAll=yrs.reduce((a,r)=>a+r.stEff,0);
+  const REN={HZ,irr,ownSum,inSum,endV,stSum,stSumAll,gain:endV+inSum-ownSum,mult:ownSum>1?(endV+inSum)/ownSum:null};
   const depSim=depot>0?depY.slice(0,10):[];let depEnd=null;for(const d of depY){if(d.K<=0.5&&d.E<depot*de-0.5){depEnd=d.y;break;}}
   return {san,sanJ,moeb,moebJ,stuf,subPot,tenantM,flat,REN,knkVerk,knkTot,depSim,depEnd,depE1,subM,subMonths,depot,depGross,depTax,pro,ausP,kstP,joint,kist,ZB,tax0,grenz,krate,KP,gr,knkRows,knkPct,knk,invest,ek,darlehen,kfw,bank,rate1,rate2,rsZb,zb,payoff,fin,basis,sonderBasis,yrs,afaEnd,vPos,
     v0:KP-darlehen,brutto:n("kaufpreis")>0?n("miete")*12/KP*100:0,faktor:n("miete")>0?KP/(n("miete")*12):0,qm:n("wfl")>0?KP/n("wfl"):0};
@@ -967,6 +968,7 @@ function renditeHTML(R,s){
    ${row("Eigenkapital zu Beginn",eur(R.ek))}
    ${row(`Zuzahlungen in ${E.HZ} Jahren${s.steuerOn?" (nach Steuern)":""}`,smEur(-(E.ownSum-R.ek),false))}
    ${E.inSum>0.5?row(`Überschüsse in ${E.HZ} Jahren`,smEur(E.inSum,false),"g"):""}
+   ${s.steuerOn&&Math.abs(E.stSum)>0.5?row(`${E.stSum>=0?"Steuer zurückgeholt":"Steuer gezahlt"} in ${E.HZ} Jahren`,smEur(E.stSum,false),E.stSum>0?"g":""):""}
    ${row("Dein eigener Einsatz gesamt",eur(E.ownSum))}
    ${row(`Vermögen nach ${E.HZ} Jahren${R.depot?" (inkl. Depot)":""}`,eur(r100(E.endV)),"g")}
    ${E.mult?row("Aus 1 € Einsatz werden",nf2.format(E.mult)+" €","g"):""}
@@ -1046,17 +1048,17 @@ function render(){
   document.getElementById("taxWrap").hidden=!s.steuerOn;document.getElementById("depWrap").hidden=!R.depot;document.getElementById("depBox").innerHTML=depotHTML(R,s);document.getElementById("renBox").innerHTML=renditeHTML(R,s);
   document.getElementById("taxSub").textContent=R.flat?`Pauschaler Grenzsteuersatz ${pct(R.grenz,1)} wie in der Vorlage. Vereinfachte Rechnung ohne Progression, vom Steuerberater zu prüfen.`:`Einkommensteuertarif 2026, ${R.joint?"Zusammenveranlagung (Splitting)":"Einzelveranlagung"}, Solidaritätszuschlag${R.kist?", Kirchensteuer "+R.kist+" %":""}. Vereinfachte Schätzung, vom Steuerberater zu prüfen.`;
   document.getElementById("taxTbl").innerHTML=taxTable(R,s);
-  document.getElementById("dAfa").innerHTML=`<span>AfA-Basis (Gebäudeanteil inkl. Nebenkosten): <b>${eur(R.basis)}</b></span><span>AfA Jahr 1: <b>${eur(y1.afa)}</b>${y1.sonder?` (davon Sonder-AfA ${eur(y1.sonder)})`:""}</span>${R.afaEnd?`<span>AfA verbraucht ab Jahr <b>${R.afaEnd}</b></span>`:""}`;
+  document.getElementById("dAfa").innerHTML=`<span>AfA-Basis (Gebäudeanteil inkl. Nebenkosten): <b>${eur(R.basis)}</b></span><span>${R.REN.stSum>=0?"Steuer zurückgeholt":"Steuer gezahlt"} in ${R.REN.HZ} J.: <b>${sEur(R.REN.stSum)}</b></span><span>AfA Jahr 1: <b>${eur(y1.afa)}</b>${y1.sonder?` (davon Sonder-AfA ${eur(y1.sonder)})`:""}</span>${R.afaEnd?`<span>AfA verbraucht ab Jahr <b>${R.afaEnd}</b></span>`:""}`;
 }
 function rowsJahr(R,s,lim){
-  return R.yrs.slice(0,lim).map(r=>`<tr class="${r.y===R.zb?"zb":""}${r.y===Number(s.horizon)?" mark":""}"><td>${r.y}</td><td>${eur(r.miete/12)}</td><td>${eur(r.rate/12)}</td><td>${eur((r.verw+r.rueck)/12)}</td><td class="${cls(r.cfVor)}">${sEur(r.cfVor/12)}</td>${s.steuerOn?`<td>${sEur(r.stEff/12)}</td><td class="${cls(r.cfNach)}">${sEur(r.cfNach/12)}</td>`:""}<td>${eur(r.wert)}</td><td>${eur(r.rs)}</td><td class="${r.verm>0?"vg":"neg"}">${eur(r.verm)}</td></tr>`).join("");
+  return R.yrs.slice(0,lim).map(r=>`<tr class="${r.y===R.zb?"zb":""}${r.y===Number(s.horizon)?" mark":""}"><td>${r.y}</td><td>${eur(r.miete/12)}</td><td>${eur(r.rate/12)}</td><td>${eur((r.verw+r.rueck)/12)}</td><td class="${cls(r.cfVor)}">${sEur(r.cfVor/12)}</td>${s.steuerOn?`<td>${sEur(r.stEff/12)}</td><td class="${cls(r.cfNach)}">${sEur(r.cfNach/12)}</td><td class="${cls(r.cumSt)}">${sEur(r.cumSt)}</td>`:""}<td>${eur(r.wert)}</td><td>${eur(r.rs)}</td><td class="${r.verm>0?"vg":"neg"}">${eur(r.verm)}</td></tr>`).join("");
 }
-function headJahr(s){return `<tr><th>Jahr</th><th>Miete/M.</th><th>Rate/M.</th><th>Kosten/M.</th><th>vor St./M.</th>${s.steuerOn?"<th>Steuer/M.</th><th>nach St./M.</th>":""}<th>Wert</th><th>Restschuld</th><th>Vermögen</th></tr>`;}
+function headJahr(s){return `<tr><th>Jahr</th><th>Miete/M.</th><th>Rate/M.</th><th>Kosten/M.</th><th>vor St./M.</th>${s.steuerOn?"<th>Steuer/M.</th><th>nach St./M.</th><th>Steuer kum.</th>":""}<th>Wert</th><th>Restschuld</th><th>Vermögen</th></tr>`;}
 function rowsTilg(R,lim){const out=[`<tr><td>0</td><td></td><td></td><td></td><td>${eur(R.darlehen,true)}</td><td>${eur(0,true)}</td></tr>`];let c=0;
   for(const f of R.fin){if(f.y>lim)break;c+=f.tilg;out.push(`<tr class="${f.y===R.zb?"zb":""}"><td>${f.y}</td><td>${eur(f.rate,true)}</td><td>${eur(f.zins,true)}</td><td class="vg">${eur(f.tilg,true)}</td><td>${eur(f.rs,true)}</td><td>${eur(c,true)}</td></tr>`);if(f.rs<=0.01)break;}return out.join("");}
 const headTilg=`<tr><th>Jahr</th><th>Rate p. a.</th><th>Zins</th><th>Tilgung</th><th>Restschuld</th><th>Tilgung gesamt</th></tr>`;
-function rowsSt(R,lim){return R.yrs.slice(0,lim).map(r=>`<tr><td>${r.y}</td><td>${eur(r.miete)}</td><td>${eur(-r.zins)}</td><td>${eur(-r.verw)}</td><td>${eur(-r.afa)}</td>${R.san||R.moeb?`<td>${eur(-(r.sanY+r.moebY))}</td>`:""}<td class="${cls(r.stErg)}">${eur(r.stErg)}</td><td>${R.flat?"–":eur(r.tax1.zve)}</td><td>${R.flat?"–":eur(R.tax0.tot)}</td><td>${R.flat?"–":eur(r.tax1.tot)}</td><td class="${cls(r.stEff)}">${sEur(r.stEff)}</td></tr>`).join("");}
-const headSt0=`<tr><th>Jahr</th><th>Mieteinnahmen</th><th>Zinsen</th><th>Hausgeld</th><th>AfA</th>__SAN__<th>Ergebnis V+V</th><th>zvE mit Immobilie</th><th>Steuer ohne</th><th>Steuer mit</th><th>Steuereffekt</th></tr>`;
+function rowsSt(R,lim){return R.yrs.slice(0,lim).map(r=>`<tr><td>${r.y}</td><td>${eur(r.miete)}</td><td>${eur(-r.zins)}</td><td>${eur(-r.verw)}</td><td>${eur(-r.afa)}</td>${R.san||R.moeb?`<td>${eur(-(r.sanY+r.moebY))}</td>`:""}<td class="${cls(r.stErg)}">${eur(r.stErg)}</td><td>${R.flat?"–":eur(r.tax1.zve)}</td><td>${R.flat?"–":eur(R.tax0.tot)}</td><td>${R.flat?"–":eur(r.tax1.tot)}</td><td class="${cls(r.stEff)}">${sEur(r.stEff)}</td><td class="${cls(r.cumSt)}"><b>${sEur(r.cumSt)}</b></td></tr>`).join("");}
+const headSt0=`<tr><th>Jahr</th><th>Mieteinnahmen</th><th>Zinsen</th><th>Hausgeld</th><th>AfA</th>__SAN__<th>Ergebnis V+V</th><th>zvE mit Immobilie</th><th>Steuer ohne</th><th>Steuer mit</th><th>Steuereffekt</th><th>Kumuliert</th></tr>`;
 const headStF=()=>headSt0.replace("__SAN__",R&&(R.san||R.moeb)?"<th>Sanierung/Möbel</th>":"");
 function taxTable(R,s){
   if(R.flat){const y=R.yrs[0],r=(l,v,c)=>`<tr class="${c||""}"><td>${l}</td><td>${v}</td></tr>`;
